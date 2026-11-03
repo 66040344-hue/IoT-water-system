@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b7a75">
+  <title>Protocol · หลักการคำนวณ Cal1 และ Cal2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #eef3f5; --card: #ffffff; --ink: #0b1a21; --muted: #587079; --line: #d6e1e6; --track: #e4edf1;
+      --brand: #0b7a75; --brand-dark: #075652; --brand-soft: #dcf2ef; --on-brand: #fff;
+      --orange: #b35a00; --orange-soft: #fff3de; --red: #d8433f; --red-soft: #fbe9e8; --blue: #0a6fb0; --blue-soft: #e1f3fd;
+      --shadow: 0 1px 2px rgba(11,26,33,.06), 0 6px 18px rgba(11,26,33,.05);
+    }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #050c11; --card: #0b1820; --ink: #e6f1f4; --muted: #8aa3ad; --line: #1d3340; --track: #10222c; --brand: #4fe3d3; --brand-dark: #8ff0e4; --brand-soft: #0f2d33; --on-brand: #04201d; --orange: #ffa24d; --orange-soft: #3a2614; --red: #ff8a85; --red-soft: #3a1b1a; --blue: #8fd8ff; --blue-soft: #0e2a3a; --shadow: none; } }
+    :root[data-theme="dark"] { --bg: #050c11; --card: #0b1820; --ink: #e6f1f4; --muted: #8aa3ad; --line: #1d3340; --track: #10222c; --brand: #4fe3d3; --brand-dark: #8ff0e4; --brand-soft: #0f2d33; --on-brand: #04201d; --orange: #ffa24d; --orange-soft: #3a2614; --red: #ff8a85; --red-soft: #3a1b1a; --blue: #8fd8ff; --blue-soft: #0e2a3a; --shadow: none; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 70px; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.6 "Chakra Petch", system-ui, sans-serif; }
+    a { color: var(--brand); }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 0 16px; }
+    nav.top { position: sticky; top: 0; z-index: 10; background: var(--card); border-bottom: 1px solid var(--line); }
+    nav.top .wrap { display: flex; gap: 6px; overflow-x: auto; padding-top: 8px; padding-bottom: 8px; align-items: center; }
+    nav.top a { flex: none; padding: 5px 12px; border-radius: 999px; font-size: .85rem; text-decoration: none; color: var(--muted); border: 1px solid transparent; }
+    nav.top a:hover { color: var(--ink); border-color: var(--line); } nav.top a.home { font-weight: 600; color: var(--brand); }
+    header.hero { padding: 36px 0 20px; } header.hero h1 { margin: 0 0 6px; font-size: 1.7rem; line-height: 1.25; } header.hero p { margin: 0; color: var(--muted); max-width: 680px; }
+    section { margin-top: 28px; } section > h2 { font-size: 1.3rem; margin: 0 0 12px; display: flex; align-items: center; gap: 10px; }
+    section > h2 .n { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--brand); color: var(--on-brand); font-size: .9rem; }
+    h3 { font-size: 1.02rem; margin: 22px 0 8px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; box-shadow: var(--shadow); }
+    .card + .card { margin-top: 14px; }
+    p { margin: 8px 0; } .muted { color: var(--muted); } .small { font-size: .85rem; }
+    code, .f { font-family: ui-monospace, Consolas, monospace; font-size: .86em; }
+    code { background: var(--track); border-radius: 6px; padding: 1px 6px; }
+    .formula { background: var(--track); border-left: 4px solid var(--brand); border-radius: 10px; padding: 10px 14px; margin: 10px 0; font-family: ui-monospace, Consolas, monospace; font-size: .88rem; overflow-x: auto; white-space: pre; }
+    table { width: 100%; border-collapse: collapse; font-size: .88rem; } th, td { text-align: left; padding: 7px 8px; border-top: 1px solid var(--line); vertical-align: top; } th { color: var(--muted); font-weight: 500; border-top: 0; }
+    .scroll { overflow-x: auto; }
+    .pill { display: inline-block; border-radius: 999px; padding: 0 10px; font-size: .78rem; font-weight: 600; background: var(--track); } .pill.ok { background: var(--brand-soft); color: var(--brand-dark); } .pill.warn { background: var(--orange-soft); color: var(--orange); } .pill.bad { background: var(--red-soft); color: var(--red); } .pill.blue { background: var(--blue-soft); color: var(--blue); }
+    .grid2 { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; } @media (max-width: 700px) { .grid2 { grid-template-columns: 1fr; } }
+    .callout { border-radius: 12px; padding: 12px 14px; background: var(--orange-soft); border-left: 4px solid var(--orange); margin: 12px 0; font-size: .92rem; } .callout.info { background: var(--brand-soft); border-color: var(--brand); } .callout.red { background: var(--red-soft); border-color: var(--red); }
+
+    /* แผนภาพลำดับ */
+    .flow { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+    .step { background: var(--card); border: 1.5px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+    .step b { display: block; } .step span { font-size: .85rem; color: var(--muted); }
+    .step.in { border-color: var(--blue); background: var(--blue-soft); } .step.calc { border-color: var(--brand); background: var(--brand-soft); } .step.stop { border-color: var(--red); background: var(--red-soft); } .step.out { border-color: var(--brand); background: var(--brand); } .step.out b, .step.out span { color: var(--on-brand); }
+    .arrow { text-align: center; color: var(--muted); line-height: 1.1; padding: 3px 0; font-size: 1.1rem; }
+    .row3 { display: grid; gap: 10px; grid-template-columns: repeat(3, 1fr); } @media (max-width: 700px) { .row3 { grid-template-columns: 1fr; } }
+    .new { outline: 2px dashed var(--orange); outline-offset: 2px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: .8rem; color: var(--muted); margin: 10px 0 0; } .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; border: 1.5px solid; }
+    .bar { display: flex; height: 26px; border-radius: 7px; overflow: hidden; font-size: .75rem; font-weight: 600; color: #fff; margin: 6px 0; } .bar div { display: grid; place-items: center; } .bn { background: #0b7a75; } .bp { background: #c76a00; } .bk { background: #0a6fb0; }
+    .toc { columns: 2; column-gap: 24px; padding-left: 18px; margin: 8px 0 0; font-size: .92rem; } @media (max-width: 600px) { .toc { columns: 1; } }
+    footer { margin: 36px 0 40px; color: var(--muted); font-size: .82rem; }
+    @media print { nav.top { display: none; } body { background: #fff; } .card { box-shadow: none; break-inside: avoid; } section { break-inside: auto; } }
+  </style>
+</head>
+
+<body>
+  <nav class="top"><div class="wrap">
+    <a class="home" href="CalMenu.html">← เมนู</a>
+    <a href="#overview">ภาพรวม</a><a href="#cal1">Cal1</a><a href="#tables">ตารางค่าคงที่</a><a href="#cal2">Cal2</a><a href="#soil">เกณฑ์ดิน</a><a href="#rec">กฎคำแนะนำ</a><a href="#example">ตัวอย่าง</a><a href="#limits">ข้อจำกัด</a>
+  </div></nav>
+
+  <main class="wrap">
+    <header class="hero">
+      <h1>Protocol การคิดและวิธีคำนวณ<br>Cal1 และ Cal2</h1>
+      <p>เอกสารสรุปหลักการ ลำดับขั้น และสูตรของโปรแกรมคำนวณปุ๋ยน้ำทุเรียน เพื่อให้เห็นภาพรวมว่าข้อมูลเข้าไปแล้วผลลัพธ์เกิดขึ้นอย่างไร โดยทุกค่าและสูตรในเอกสารนี้ตรงกับโค้ดใน <code>Cal1.html</code> และ <code>Cal2.html</code></p>
+      <ol class="toc">
+        <li>ภาพรวมระบบและความต่างของ 2 โปรแกรม</li><li>Cal1: ขั้นตอนคำนวณปุ๋ยน้ำ</li><li>ตารางค่าคงที่ (ระยะพืช อากาศ สภาพต้น)</li>
+        <li>Cal2: ส่วนที่เพิ่มคือวิเคราะห์ดิน</li><li>เกณฑ์ระดับธาตุในดิน</li><li>กฎการให้คำแนะนำ เพิ่ม/ลด</li><li>ตัวอย่างคำนวณทีละขั้น</li><li>ข้อจำกัดและแหล่งอ้างอิง</li>
+      </ol>
+    </header>
+
+    <!-- 1 -->
+    <section id="overview">
+      <h2><span class="n">1</span>ภาพรวมระบบ</h2>
+      <div class="card">
+        <p><b>แนวคิดหลัก:</b> เริ่มจาก <b>ปริมาณปุ๋ยพื้นฐาน</b> ที่ผูกกับขนาดทรงพุ่ม (1 มล. ต่อ ตร.ม. ทรงพุ่ม) แล้วคูณด้วย <b>ตัวปรับ</b> หลายตัว (อากาศ สภาพต้น อาการผิดปกติ และใน Cal2 คือผลดิน) จากนั้นแบ่งตามสัดส่วน N:P:K ของระยะพืช สุดท้ายเลือกสูตรปุ๋ยที่มีสัดส่วนใกล้เป้าหมายที่สุด หากเข้าเงื่อนไขไม่ปลอดภัยต่อราก ระบบจะ <b>ระงับการจ่าย</b> ทันที</p>
+        <div class="flow" style="margin-top:14px">
+          <div class="row3">
+            <div class="step in"><b>① ข้อมูลต้น</b><span>เส้นผ่านศูนย์กลางทรงพุ่ม · จำนวนต้น · ระยะการเจริญเติบโต</span></div>
+            <div class="step in"><b>② สภาพแวดล้อม</b><span>อากาศ · ดินแฉะหลังฝน · (เลือก) พยากรณ์/ค่าวัดในสวน</span></div>
+            <div class="step in"><b>③ สภาพต้น</b><span>สุขภาพต้น · อาการใบไหม้ ผลร่วง ดอกร่วง ฯลฯ</span></div>
+          </div>
+          <div class="arrow">↓</div>
+          <div class="step in new"><b>④ ผลวิเคราะห์ดิน (เฉพาะ Cal2)</b><span>pH · EC · OM · N · P · K · Ca · Mg · Zn · B · CEC → ประเมินระดับ → ตัวปรับ N/P/K + ความปลอดภัยราก + คำแนะนำเพิ่ม/ลด</span></div>
+          <div class="arrow">↓</div>
+          <div class="step calc"><b>⑤ คำนวณปริมาณปุ๋ย</b><span>ปริมาณพื้นฐาน × ตัวปรับอากาศ × ตัวปรับต้น × (ความปลอดภัยราก) → แบ่งตามสัดส่วน N:P:K</span></div>
+          <div class="arrow">↓</div>
+          <div class="step stop"><b>⑥ ตรวจเงื่อนไขระงับการจ่าย</b><span>ฝนชุก · ดินแฉะหลังฝน · ต้นเครียดรุนแรง/รากวิกฤต · (Cal2) EC วิกฤต → ปริมาณปุ๋ยและน้ำ = 0</span></div>
+          <div class="arrow">↓</div>
+          <div class="step calc"><b>⑦ คำนวณน้ำ และจัดอันดับสูตรปุ๋ย</b><span>น้ำ = พื้นที่ × น้ำพื้นฐาน ÷ ประสิทธิภาพ × ตัวปรับ × ตัวคูณจากพยากรณ์ · จัดอันดับสูตรตามความใกล้เคียงสัดส่วน N:P:K</span></div>
+          <div class="arrow">↓</div>
+          <div class="step out"><b>⑧ ผลลัพธ์</b><span>ปุ๋ยน้ำต่อต้น/ทั้งแปลง · น้ำต่อต้น · สัดส่วน N:P:K · สูตรที่แนะนำ · (Cal2) รายงานดินและแผนแก้ไข</span></div>
+        </div>
+        <div class="legend"><span><i style="border-color:var(--blue);background:var(--blue-soft)"></i>ข้อมูลนำเข้า</span><span><i style="border-color:var(--brand);background:var(--brand-soft)"></i>การคำนวณ</span><span><i style="border-color:var(--red);background:var(--red-soft)"></i>ความปลอดภัย</span><span><i style="border-color:var(--orange);border-style:dashed"></i>มีเฉพาะ Cal2</span></div>
+      </div>
+
+      <div class="card scroll"><table>
+        <thead><tr><th></th><th>Cal1 · คำนวณอย่างรวดเร็ว</th><th>Cal2 · คำนวณ + วิเคราะห์ดินเชิงลึก</th></tr></thead>
+        <tbody>
+          <tr><td><b>ข้อมูลที่ต้องใช้</b></td><td>ทรงพุ่ม จำนวนต้น ระยะพืช อากาศ สภาพต้น</td><td>เหมือน Cal1 + ผลวิเคราะห์ดิน 12 ค่า (กรอกเท่าที่มี)</td></tr>
+          <tr><td><b>ปรับ N-P-K</b></td><td>ตามระยะพืชอย่างเดียว</td><td>ตามระยะพืช <u>และ</u> ตามระดับ N, P, K ในดิน</td></tr>
+          <tr><td><b>ความปลอดภัยราก</b></td><td>ฝนชุก ดินแฉะ ต้นเครียดรุนแรง</td><td>เพิ่ม EC สูง (ลด 25% / ระงับเมื่อ ≥ 4 dS/m)</td></tr>
+          <tr><td><b>คำแนะนำ</b></td><td>เฉพาะอาการผิดปกติของต้น</td><td>เพิ่มคำแนะนำ “เพิ่ม/ลด/ตรวจ” รายธาตุ พร้อมปริมาณโดยประมาณ และตรวจสมดุล Ca:Mg, K:Mg</td></tr>
+          <tr><td><b>จัดอันดับสูตรปุ๋ย</b></td><td>เทียบกับสัดส่วนตามระยะพืช</td><td>เทียบกับสัดส่วนหลังปรับตามดิน</td></tr>
+        </tbody></table></div>
+    </section>
+
+    <!-- 2 -->
+    <section id="cal1">
+      <h2><span class="n">2</span>Cal1: ขั้นตอนคำนวณ</h2>
+      <div class="card">
+        <h3 style="margin-top:0">ขั้น 1 · พื้นที่ทรงพุ่มและปริมาณพื้นฐาน</h3>
+        <div class="formula">พื้นที่ทรงพุ่ม A (ตร.ม./ต้น) = π × (เส้นผ่านศูนย์กลาง ÷ 2)²
+ปริมาณปุ๋ยพื้นฐาน V₀ (มล./ต้น)  = A × 1 มล./ตร.ม.</div>
+        <h3>ขั้น 2 · สัดส่วน N:P:K จากระยะพืช</h3>
+        <p>อ่านจากตารางระยะพืช (หัวข้อ 3) กรณีพิเศษ: ระยะ <b>สร้างชุดใบ</b> และสภาพต้น <b>โทรม</b> → เพิ่ม N เป็น 4 (สัดส่วน 4:1:1) เพื่อฟื้นฟูต้น</p>
+        <div class="formula">รวมสัดส่วน S = N + P + K</div>
+        <h3>ขั้น 3 · ตัวปรับ (factor) แล้วรวมเป็นตัวปรับร่วม</h3>
+        <ul>
+          <li><b>ตัวปรับอากาศ (w)</b> จากตาราง เช่น ฟ้าครึ้ม = 0.75, ฝนชุก = 0</li>
+          <li><b>ตัวปรับต้น (t)</b> = ค่า <u>ต่ำสุด</u> ระหว่างตัวปรับสภาพต้น กับตัวปรับของอาการผิดปกติทุกข้อที่เลือก (ไม่คูณซ้อน เพื่อไม่ให้ลดเกินจำเป็น)</li>
+          <li><b>ดินแฉะหลังฝน</b> = ถ้าเลือก “หลังฝนตก” และติ๊กว่าดินยังแฉะ ตัวปรับความปลอดภัยราก r = 0 ไม่เช่นนั้น 1</li>
+        </ul>
+        <div class="formula">ตัวปรับร่วม C = w × t × r</div>
+        <h3>ขั้น 4 · ปุ๋ยน้ำต่อต้นแยกธาตุ</h3>
+        <div class="formula">N ต่อต้น = V₀ × (N ÷ S) × C
+P ต่อต้น = V₀ × (P ÷ S) × C
+K ต่อต้น = V₀ × (K ÷ S) × C
+ปุ๋ยน้ำต่อต้น  = N + P + K        ปุ๋ยน้ำทั้งแปลง = ต่อต้น × จำนวนต้น</div>
+        <p class="small muted">ไม่มีตัวปรับธาตุ (ตัวปรับธาตุ = 1) ใน Cal1 จึงได้ปริมาณรวม = V₀ × C เสมอ</p>
+        <h3>ขั้น 5 · เงื่อนไขระงับการจ่าย</h3>
+        <p><b>ระงับ</b> เมื่อ C = 0 หรือพบเหตุผลใดเหตุผลหนึ่ง: ฝนชุก · ดินแฉะหลังฝน · สภาพต้นเครียดรุนแรง/รากวิกฤต (Cal2 เพิ่ม: EC ≥ 4 dS/m) เมื่อระงับ ปุ๋ยและน้ำเป็น 0 และแสดงเหตุผล</p>
+        <h3>ขั้น 6 · น้ำต่อต้น</h3>
+        <div class="formula">น้ำ (ลิตร/ต้น) = A × น้ำพื้นฐาน (ค่าเริ่มต้น 5 ล./ตร.ม.) × (100 ÷ ประสิทธิภาพระบบน้ำ%) × C × ตัวคูณน้ำ
+(ค่าเริ่มต้น ประสิทธิภาพ 90%  → ตัวคูณ 100/90 ≈ 1.11)</div>
+        <p><b>ตัวคูณน้ำ</b> มาจากสูตรที่ผู้ใช้แก้ได้ ค่าเริ่มต้น:</p>
+        <div class="formula">พยากรณ์อากาศ :  et0 / 5 × (1 − rain / 200)      (rain = โอกาสฝน %, et0 = การคายระเหย มม./วัน)
+ค่าวัดในสวน  :  soil < 40 ? 1.2 : soil > 70 ? 0.8 : 1  (soil = ความชื้นดิน %)</div>
+        <p class="small muted">เลือก 2 แหล่งพร้อมกันจะใช้ <b>ค่าเฉลี่ย</b> · แหล่งที่ยังไม่มีข้อมูลจะถูกข้าม (ไม่ปรับ) · ตัวคูณน้ำกระทบ <u>เฉพาะน้ำ</u> ไม่กระทบปริมาณปุ๋ย · สูตรรับเฉพาะตัวเลข ตัวแปรที่กำหนด และ min/max/abs เพื่อความปลอดภัย</p>
+        <h3>ขั้น 7 · จัดอันดับสูตรปุ๋ย</h3>
+        <p>แปลงทั้งเป้าหมายและสูตรปุ๋ยแต่ละตัวเป็น “สัดส่วน” ที่รวมเป็น 1 แล้ววัดระยะห่างแบบยุคลิด ยิ่งใกล้ยิ่งดี</p>
+        <div class="formula">share(n,p,k) = (n, p, k) ÷ (n+p+k)
+dist = √[(Δn)² + (Δp)² + (Δk)²]        ความใกล้เคียง % = max(0, round((1 − dist ÷ 0.8) × 100))</div>
+        <p class="small muted">≥ 90% ใกล้เคียงมาก · ≥ 70% ใกล้เคียง · ≥ 45% พอใช้ได้ · ต่ำกว่านั้นต่างจากเป้าหมาย · ผู้ใช้เพิ่มสูตรปุ๋ยของตัวเองได้ (เก็บในเบราว์เซอร์)</p>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section id="tables">
+      <h2><span class="n">3</span>ตารางค่าคงที่ (ใช้ทั้ง Cal1 และ Cal2)</h2>
+      <div class="grid2">
+        <div class="card scroll"><h3 style="margin-top:0">ระยะพืช → N:P:K</h3><table>
+          <thead><tr><th>ระยะ</th><th>N:P:K</th><th>สัดส่วน</th></tr></thead><tbody>
+          <tr><td>สร้างชุดใบ</td><td>3:1:1</td><td><div class="bar" style="width:140px"><div class="bn" style="width:60%">N</div><div class="bp" style="width:20%"></div><div class="bk" style="width:20%"></div></div></td></tr>
+          <tr><td>สะสมอาหาร</td><td>1:5:5</td><td><div class="bar" style="width:140px"><div class="bn" style="width:9%"></div><div class="bp" style="width:45%">P</div><div class="bk" style="width:46%">K</div></div></td></tr>
+          <tr><td>พัฒนาดอก เดือน 1</td><td>1:5:5</td><td><div class="bar" style="width:140px"><div class="bn" style="width:9%"></div><div class="bp" style="width:45%">P</div><div class="bk" style="width:46%">K</div></div></td></tr>
+          <tr><td>พัฒนาดอก เดือน 2</td><td>1:1:1</td><td><div class="bar" style="width:140px"><div class="bn" style="width:33%"></div><div class="bp" style="width:33%"></div><div class="bk" style="width:34%"></div></div></td></tr>
+          <tr><td>ติดผลเล็ก เดือน 1–2</td><td>2:1:4</td><td><div class="bar" style="width:140px"><div class="bn" style="width:29%"></div><div class="bp" style="width:14%"></div><div class="bk" style="width:57%">K</div></div></td></tr>
+          <tr><td>พัฒนาผล เดือน 3</td><td>3:1:6</td><td><div class="bar" style="width:140px"><div class="bn" style="width:30%"></div><div class="bp" style="width:10%"></div><div class="bk" style="width:60%">K</div></div></td></tr>
+          <tr><td>ปรับปรุงคุณภาพ เดือน 4</td><td>1:2:8</td><td><div class="bar" style="width:140px"><div class="bn" style="width:9%"></div><div class="bp" style="width:18%"></div><div class="bk" style="width:73%">K</div></div></td></tr>
+        </tbody></table><p class="small muted">แนวคิด: ใบ → เน้น N · ออกดอก → เน้น P, K · ขยายผล/หวาน → เน้น K</p></div>
+
+        <div>
+          <div class="card scroll"><h3 style="margin-top:0">สภาพอากาศ → ตัวปรับ w</h3><table>
+            <thead><tr><th>อากาศ</th><th>w</th><th>หมายเหตุ</th></tr></thead><tbody>
+            <tr><td>ปกติ</td><td>1</td><td>เหมาะแก่การให้ปุ๋ย</td></tr>
+            <tr><td>ฟ้าครึ้ม</td><td>0.75</td><td>พืชคายน้ำน้อย ลดปริมาณ</td></tr>
+            <tr><td>แห้ง/แดดจัด/ลมแรง</td><td>1</td><td>ให้ช่วงเช้า/เย็น ตรวจความชื้นดิน</td></tr>
+            <tr><td>หลังฝนตก</td><td>1</td><td>ถ้าดินแฉะ → ระงับ</td></tr>
+            <tr><td>ฝนตกชุก</td><td><span class="pill bad">0</span></td><td>ระงับการจ่าย</td></tr></tbody></table></div>
+          <div class="card scroll"><h3 style="margin-top:0">สภาพต้น / อาการ → ตัวปรับ t</h3><table>
+            <thead><tr><th>รายการ</th><th>t</th></tr></thead><tbody>
+            <tr><td>สมบูรณ์ · โทรม (เพิ่ม N) · เฝ้าระวัง</td><td>1</td></tr>
+            <tr><td>เครียดเล็กน้อย</td><td>0.75</td></tr><tr><td>เครียดปานกลาง</td><td>0.5</td></tr>
+            <tr><td>เครียดรุนแรง · รากวิกฤต</td><td><span class="pill bad">0</span> ระงับ</td></tr>
+            <tr><td>อาการ: ใบไหม้ / ผลร่วง / ดอกร่วง</td><td>0.5</td></tr><tr><td>อาการ: แตกใบอ่อน</td><td>0.75</td></tr></tbody></table>
+            <p class="small muted">t = ค่าต่ำสุดของทุกรายการที่เลือก</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section id="cal2">
+      <h2><span class="n">4</span>Cal2: ส่วนที่เพิ่มคือวิเคราะห์ดิน</h2>
+      <div class="card">
+        <p>Cal2 ใช้ขั้นตอน Cal1 ทั้งหมด แล้วเพิ่ม <b>ท่อวิเคราะห์ดิน</b> ที่ทำงานคู่ขนาน 3 ทาง:</p>
+        <div class="flow">
+          <div class="step in new"><b>ผลวิเคราะห์ดิน</b><span>ค่าที่กรอกแต่ละตัว (เว้นว่างได้ ตัวที่ไม่กรอกจะถูกข้าม)</span></div>
+          <div class="arrow">↓ จัดระดับ (เทียบกับขอบเขตในหัวข้อ 5)</div>
+          <div class="step calc"><b>ระดับของแต่ละธาตุ</b><span>เช่น ต่ำ / เหมาะสม / สูง / สูงมาก — พร้อมสถานะสี เขียว · เหลือง · แดง</span></div>
+          <div class="arrow">↓</div>
+          <div class="row3">
+            <div class="step calc"><b>ทาง A · ปรับปุ๋ยน้ำ</b><span>ตัวปรับ N, P, K คูณเข้ากับปริมาณแต่ละธาตุ</span></div>
+            <div class="step stop"><b>ทาง B · ความปลอดภัยราก</b><span>EC สูง → ลด 25% · EC วิกฤต → ระงับ</span></div>
+            <div class="step out"><b>ทาง C · รายงานและคำแนะนำ</b><span>เพิ่ม/ลด/ตรวจ รายธาตุ + ปริมาณ + ลำดับแก้ไข + สมดุลธาตุ</span></div>
+          </div>
+        </div>
+
+        <h3>ทาง A · ตัวปรับธาตุหลักในปุ๋ยน้ำ</h3>
+        <div class="formula">N ต่อต้น = V₀ × (N ÷ S) × <u>fN</u> × C        P ต่อต้น = V₀ × (P ÷ S) × <u>fP</u> × C        K ต่อต้น = V₀ × (K ÷ S) × <u>fK</u> × C</div>
+        <div class="scroll"><table>
+          <thead><tr><th>ธาตุ</th><th>ต่ำ</th><th>เหมาะสม</th><th>สูง</th><th>สูงมาก/เกิน</th></tr></thead><tbody>
+          <tr><td><b>N</b> (Total N)</td><td>×1.25</td><td>×1</td><td>×0.75</td><td>–</td></tr>
+          <tr><td><b>P</b> (Bray II)</td><td>×1.25</td><td>×1</td><td>×0.5</td><td><span class="pill bad">×0 งด P</span></td></tr>
+          <tr><td><b>K</b></td><td>×1.25</td><td>×1</td><td>×0.75</td><td>×0.5</td></tr></tbody></table></div>
+        <div class="callout info"><b>ทำไมเพิ่มได้สูงสุด ×1.25:</b> รากรับปุ๋ยต่อรอบได้จำกัด และไม่ควรเร่งหนักเพราะเสี่ยงเกลือสะสม ธาตุที่ขาดมากให้ “แบ่งจ่ายหลายรอบ” แทนการเพิ่มครั้งเดียว</div>
+        <p><b>ผลต่อสัดส่วนและการเลือกสูตรปุ๋ย:</b> สัดส่วนจริงที่ใช้คือ N : P : K ของปริมาณต่อต้นหลังปรับ (ไม่ใช่สัดส่วนตามระยะอีกต่อไป) แล้วนำไปจัดอันดับสูตรปุ๋ยด้วยวิธีเดียวกับ Cal1 เช่น ดินมี P สะสมเกิน ระบบจะดันไปหาสูตรที่ P ต่ำ</p>
+
+        <h3>ทาง B · ความปลอดภัยของราก (EC)</h3>
+        <div class="scroll"><table><thead><tr><th>EC (dS/m)</th><th>ระดับ</th><th>ผลต่อระบบ</th></tr></thead><tbody>
+          <tr><td>&lt; 1</td><td><span class="pill ok">ปกติ</span></td><td>–</td></tr>
+          <tr><td>1 – &lt; 2</td><td><span class="pill warn">เริ่มสูง</span></td><td>เฝ้าระวัง (ยังไม่ลดปุ๋ย)</td></tr>
+          <tr><td>2 – &lt; 4</td><td><span class="pill bad">สูง</span></td><td>ตัวปรับราก ×0.75 (ลดปุ๋ยและน้ำรวม 25%)</td></tr>
+          <tr><td>≥ 4</td><td><span class="pill bad">วิกฤต</span></td><td>ตัวปรับราก = 0 → <b>ระงับการจ่าย</b></td></tr></tbody></table></div>
+        <div class="formula">r = min( ตัวปรับ EC , ดินแฉะหลังฝน ? 0 : 1 )        C = w × t × r</div>
+
+        <h3>ทาง C · การประเมินสมดุลของธาตุ</h3>
+        <p>แปลง mg/kg เป็นหน่วยประจุ (cmol/kg = meq/100 g) ด้วยน้ำหนักเทียบเท่า แล้วเทียบกัน เพราะพืชแข่งกันดูดธาตุตามจำนวนประจุ ไม่ใช่น้ำหนัก</p>
+        <div class="formula">K (meq) = K ÷ 391      Ca (meq) = Ca ÷ 200      Mg (meq) = Mg ÷ 121.5
+Ca:Mg = Ca(meq) ÷ Mg(meq)        K:Mg = K(meq) ÷ Mg(meq)
+อิ่มตัวเบส % = (K + Ca + Mg)(meq) ÷ CEC × 100</div>
+        <div class="scroll"><table><thead><tr><th>ตัวชี้วัด</th><th>เงื่อนไข</th><th>ความหมายและการตอบสนอง</th></tr></thead><tbody>
+          <tr><td>Ca:Mg</td><td>&gt; 8</td><td><span class="pill bad">เสี่ยงขาด Mg</span> เสริม Mg ลดการเพิ่ม Ca</td></tr>
+          <tr><td>Ca:Mg</td><td>&lt; 2</td><td><span class="pill warn">Mg เด่น</span> ดินอาจแน่น เสี่ยงขาด Ca → ยิปซัม งดโดโลไมต์</td></tr>
+          <tr><td>K:Mg</td><td>&gt; 1</td><td><span class="pill bad">K แย่ง Mg</span> ลด K เสริม Mg</td></tr>
+          <tr><td>K:Mg</td><td>&lt; 0.1</td><td><span class="pill warn">K ต่ำเทียบ Mg</span> เสริม K</td></tr>
+          <tr><td>อิ่มตัวเบส</td><td>&lt; 35% หรือ &gt; 100%</td><td>เบสต่ำ/ดินเสื่อม หรือค่าผิดปกติควรตรวจกับห้องแล็บ</td></tr>
+          <tr><td>CEC</td><td>&lt; 5 · &lt; 10</td><td>อุ้มปุ๋ยน้อย → ให้ปุ๋ยถี่ๆ ปริมาณน้อยต่อครั้ง เพิ่ม OM</td></tr></tbody></table></div>
+        <p class="small muted">อัตราส่วนเหล่านี้ใช้เป็น “สัญญาณเตือน” ไม่ใช่เป้าหมายตายตัว เพราะแนวคิดอัตราส่วนอุดมคติยังเป็นที่ถกเถียงทางวิชาการ</p>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section id="soil">
+      <h2><span class="n">5</span>เกณฑ์ระดับธาตุในดิน</h2>
+      <div class="card scroll">
+        <p class="small muted" style="margin-top:0">ค่าจะถูกจัดระดับด้วยกฎ “ค่า ≥ ขอบเขต → ขึ้นระดับถัดไป” (เช่น pH 5.5 = เหมาะสม) ลำดับในตารางคือลำดับความสำคัญในการแก้ไข</p>
+        <table>
+          <thead><tr><th>ลำดับ</th><th>ค่า</th><th>หน่วย</th><th>ระดับ (ขอบเขต)</th><th>ช่วงเหมาะสม</th></tr></thead><tbody>
+          <tr><td>1</td><td><b>pH</b> (1:1 น้ำ)</td><td>–</td><td>กรดจัด &lt;4.5 · เป็นกรด 4.5–5.4 · <span class="pill ok">เหมาะสม</span> 5.5–6.5 · ด่างเล็กน้อย 6.6–7.5 · ด่าง ≥7.6</td><td>5.5–6.5</td></tr>
+          <tr><td>2</td><td><b>EC</b></td><td>dS/m</td><td><span class="pill ok">ปกติ</span> &lt;1 · เริ่มสูง 1–1.9 · สูง 2–3.9 · วิกฤต ≥4</td><td>&lt; 1</td></tr>
+          <tr><td>3</td><td><b>OM</b></td><td>%</td><td>ต่ำ &lt;1.5 · <span class="pill ok">ปานกลาง</span> 1.5–3.4 · สูง ≥3.5</td><td>≥ 2.5–3.5</td></tr>
+          <tr><td>4</td><td><b>N ทั้งหมด</b></td><td>%</td><td>ต่ำ &lt;0.10 · <span class="pill ok">ปานกลาง</span> 0.10–0.19 · สูง ≥0.20</td><td>0.10–0.20</td></tr>
+          <tr><td>4</td><td><b>P</b> (Bray II)</td><td>mg/kg</td><td>ต่ำ &lt;10 · <span class="pill ok">เหมาะสม</span> 10–39 · สูง 40–59 · สะสมมากเกิน ≥60</td><td>10–40</td></tr>
+          <tr><td>4</td><td><b>K</b> (NH₄OAc)</td><td>mg/kg</td><td>ต่ำ &lt;60 · <span class="pill ok">เหมาะสม</span> 60–149 · สูง 150–249 · สูงมาก ≥250</td><td>60–150</td></tr>
+          <tr><td>5</td><td><b>Ca</b></td><td>mg/kg</td><td>ต่ำ &lt;500 · <span class="pill ok">เหมาะสม</span> 500–2,999 · สูง ≥3,000</td><td>500–3,000</td></tr>
+          <tr><td>5</td><td><b>Mg</b></td><td>mg/kg</td><td>ต่ำ &lt;60 · <span class="pill ok">เหมาะสม</span> 60–299 · สูง ≥300</td><td>60–300</td></tr>
+          <tr><td>6</td><td><b>Zn</b> (DTPA)</td><td>mg/kg</td><td>ต่ำ &lt;0.8 · <span class="pill ok">เพียงพอ</span> 0.8–19.9 · สูงเกิน ≥20</td><td>0.8–20</td></tr>
+          <tr><td>6</td><td><b>B</b> (น้ำร้อน)</td><td>mg/kg</td><td>ต่ำ &lt;0.3 · <span class="pill ok">เพียงพอ</span> 0.3–1.49 · สูงเกิน ≥1.5</td><td>0.3–1.5</td></tr></tbody></table>
+        <div class="callout info" style="margin-top:12px"><b>N ทั้งหมดได้จากไหน:</b> ถ้ากรอก N ทั้งหมด (%) ใช้ค่านั้นโดยตรง ถ้าไม่กรอกแต่มี OM และ C:N ระบบประมาณ <code>N% = OM × 0.58 ÷ C:N</code> (0.58 คือสัดส่วนคาร์บอนอินทรีย์ใน OM) เช่น OM 1.2%, C:N 12 → N 0.058% (ต่ำ)</div>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section id="rec">
+      <h2><span class="n">6</span>กฎการให้คำแนะนำ เพิ่ม / ลด / ตรวจ</h2>
+      <div class="card">
+        <p><span class="pill ok">เพิ่ม</span> ใส่หรือเสริมสิ่งที่ขาด · <span class="pill warn">ลด/งด</span> ลดหรือหยุดสิ่งที่เกิน · <span class="pill blue">ตรวจ</span> ข้อควรสังเกตหรือผลข้างเคียง · <span class="pill bad">หยุด</span> เงื่อนไขร้ายแรง ปริมาณปูน ปุ๋ยอินทรีย์ ยิปซัม ฯลฯ คิดจาก <b>พื้นที่ทรงพุ่ม A</b> เป็น กก./ต้น และคูณจำนวนต้นเป็นรวมทั้งแปลง</p>
+        <div class="scroll"><table>
+          <thead><tr><th>ค่า</th><th>สภาพ</th><th>สิ่งที่แนะนำ</th><th>อัตราโดยประมาณ</th></tr></thead><tbody>
+          <tr><td rowspan="2"><b>pH</b></td><td>กรดจัด / เป็นกรด</td><td>ปรับด้วย <b>โดโลไมต์</b> (ถ้า Mg ไม่สูง) หรือ <b>หินปูนบด</b> (ถ้า Mg สูง) แบ่ง 2 ครั้ง ห่าง 3–4 สัปดาห์ เว้นห่างปุ๋ยแอมโมเนียม/ยูเรีย 1–2 สัปดาห์ ตรวจดินซ้ำ 3–6 เดือน</td><td>0.10 กก./ตร.ม. (กรดจัด) · 0.05 (กรด)</td></tr>
+          <tr><td>ด่างเล็กน้อย / ด่าง</td><td>งดปูน/โดโลไมต์ เติม OM ใช้ปุ๋ยฤทธิ์เป็นกรด และเฝ้าระวังจุลธาตุ Fe, Zn, Mn, B ขาด</td><td>–</td></tr>
+          <tr><td rowspan="2"><b>EC</b></td><td>สูง</td><td>ลดปุ๋ยรวม 25% (ทำให้อัตโนมัติ) ล้างเกลือด้วยน้ำ เปลี่ยน KCl เป็น K₂SO₄/KNO₃</td><td>–</td></tr>
+          <tr><td>วิกฤต</td><td><span class="pill bad">หยุด</span> ระงับปุ๋ยเคมีทางน้ำทั้งหมด ล้างเกลือ ตรวจน้ำ แล้วตรวจดินซ้ำ</td><td>–</td></tr>
+          <tr><td><b>OM</b></td><td>ต่ำ</td><td>ปุ๋ยหมัก/ปุ๋ยคอกหมักสลายตัวดีแล้ว แบ่ง 2–3 ครั้ง คลุมโคนด้วยเศษพืช 5–10 ซม. หลีกเลี่ยงปุ๋ยคอกสด</td><td>0.2 กก./ตร.ม./ปี</td></tr>
+          <tr><td><b>N</b></td><td>ต่ำ / สูง</td><td>ต่ำ: ×1.25 ในปุ๋ยน้ำ แบ่งจ่าย · สูง: ×0.75 (ระวังแตกใบอ่อนตลอด ออกดอกยาก)</td><td>–</td></tr>
+          <tr><td rowspan="3"><b>P</b></td><td>ต่ำ</td><td>×1.25 ใช้ MAP ทางน้ำ หรือ TSP ทางดิน · ถ้า pH ต่ำ แก้ pH ก่อน (P ถูกตรึง)</td><td>–</td></tr>
+          <tr><td>สูง</td><td>×0.5 เลือกสูตร P ต่ำ</td><td>–</td></tr>
+          <tr><td>สะสมมากเกิน</td><td><span class="pill bad">หยุด</span> งดปุ๋ย P ≥ 1 ฤดู · P สูงกด Zn/Fe ให้ฉีดพ่น Zn ทางใบ</td><td>–</td></tr>
+          <tr><td rowspan="3"><b>K</b></td><td>ต่ำ</td><td>×1.25 ใช้ K₂SO₄ หรือ KNO₃ (เลี่ยง KCl ถ้า EC สูง) เสริมทางดินแบ่ง 2–3 ครั้ง</td><td>K₂SO₄ 0.02 กก./ตร.ม.</td></tr>
+          <tr><td>สูง</td><td>×0.75 ตรวจอาการขาด Mg/Ca (K แย่งดูด)</td><td>–</td></tr>
+          <tr><td>สูงมาก</td><td>×0.5 งด K ทางดิน และเสริม Mg, Ca สร้างสมดุล</td><td>–</td></tr>
+          <tr><td rowspan="2"><b>Ca</b></td><td>ต่ำ</td><td>ถ้า pH ต่ำอยู่แล้ว ใช้ปูน/โดโลไมต์ของข้อ pH · ถ้า pH ปกติ ใช้ <b>ยิปซัม</b> หรือแคลเซียมไนเตรตทางน้ำ (ห้ามผสมถังเดียวกับซัลเฟต/ฟอสเฟต)</td><td>ยิปซัม 0.05 กก./ตร.ม.</td></tr>
+          <tr><td>สูง</td><td>งดปูน ยิปซัม Ca ไนเตรต เพราะ Ca แย่ง K/Mg</td><td>–</td></tr>
+          <tr><td rowspan="2"><b>Mg</b></td><td>ต่ำ</td><td>pH ต่ำ → โดโลไมต์ · pH ปกติ → <b>เอปซอม</b> (MgSO₄) ทางดินหรือทางน้ำ + ฉีดพ่นใบ 10–20 ก./ล.</td><td>เอปซอม 0.02 กก./ตร.ม.</td></tr>
+          <tr><td>สูง</td><td>งดโดโลไมต์/เอปซอม ปรับ pH ด้วยหินปูนบด ใช้ยิปซัมช่วยสมดุล Ca:Mg</td><td>–</td></tr>
+          <tr><td><b>Zn</b></td><td>ต่ำ / สูงเกิน</td><td>ต่ำ: ZnSO₄ ฉีดพ่น 2–3 ก./ล. 2 ครั้ง ห่าง 2 สัปดาห์ หรือใส่ดิน · สูงเกิน: หยุดสารเสริม Zn</td><td>ZnSO₄ 0.01 กก./ตร.ม.</td></tr>
+          <tr><td><b>B</b></td><td>ต่ำ / สูงเกิน</td><td>ต่ำ: ฉีดพ่นโบรอน 0.5–1 ก./ล. ก่อนออกดอก/ติดผลเล็ก (ห้ามเพิ่มเอง ช่วงพอดีแคบ) · สูงเกิน: หยุดและล้างน้ำ</td><td>–</td></tr></tbody></table></div>
+        <div class="callout"><b>ลำดับการแก้ไขที่แสดงในรายงาน:</b> ① ปรับ pH → ② แก้เกลือ (EC) → ③ เติมอินทรียวัตถุ → ④ ธาตุหลัก N-P-K ผ่านปุ๋ยน้ำ → ⑤ ธาตุรอง Ca, Mg → ⑥ จุลธาตุทางใบ · เหตุผล: pH กำหนดการละลายของธาตุเกือบทุกชนิด ถ้า pH ผิด การเติมธาตุอื่นจะสูญเปล่า และเกลือสูงต้องล้างก่อนจะเติมปุ๋ยเพิ่ม</div>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section id="example">
+      <h2><span class="n">7</span>ตัวอย่างคำนวณทีละขั้น</h2>
+      <div class="grid2">
+        <div class="card">
+          <h3 style="margin-top:0">Cal1</h3>
+          <p class="small muted">ทรงพุ่ม 8 ม. · 10 ต้น · ระยะสร้างชุดใบ · อากาศปกติ · ต้นสมบูรณ์ · ไม่เลือกข้อมูลประกอบ</p>
+          <div class="formula">A  = π × (8÷2)² = 50.27 ตร.ม.
+V₀ = 50.27 × 1 = 50.27 มล.
+S  = 3+1+1 = 5      C = 1×1×1 = 1
+N = 50.27×(3/5) = 30.16 มล.
+P = 50.27×(1/5) = 10.05 มล.
+K = 50.27×(1/5) = 10.05 มล.
+ปุ๋ยต่อต้น    = 50.27 มล.   ทั้งแปลง = 502.7 มล.
+น้ำต่อต้น = 50.27×5×(100/90)×1×1 = 279.3 ลิตร
+สูตรแนะนำ: Nutri-Phoz N 20-4-4 (สัดส่วนใกล้ 3:1:1 ที่สุด)</div>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">Cal2 (เพิ่มผลดิน)</h3>
+          <p class="small muted">ข้อมูลต้นเหมือนซ้าย · ดิน: OM 1.2%, C:N 12, P 78, K 45, EC 0.6</p>
+          <div class="formula">N% = 1.2×0.58÷12 = 0.058 → ต่ำ  → fN = 1.25
+P  = 78 mg/kg (≥60)       → สะสมเกิน → fP = 0
+K  = 45 mg/kg (&lt;60)       → ต่ำ     → fK = 1.25
+EC = 0.6 (&lt;1)             → ปกติ    → r = 1
+N = 50.27×(3/5)×1.25 = 37.70 มล.
+P = 50.27×(1/5)×0    =  0.00 มล.
+K = 50.27×(1/5)×1.25 = 12.57 มล.
+ปุ๋ยต่อต้น = 50.27 มล.  (ยอดรวมใกล้เดิม แต่สัดส่วนเปลี่ยนเป็น
+N:P:K ≈ 75 : 0 : 25 → เลือกสูตรที่ P ต่ำและ N สูง)
+น้ำต่อต้น = 279.3 ลิตร (ดินไม่กระทบน้ำ ยกเว้น EC สูง)</div>
+          <p class="small muted">รายงานดินจะเพิ่ม: งดปุ๋ย P ≥ 1 ฤดู, เสริม K ด้วย K₂SO₄/KNO₃, เติม OM เป็นต้น</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section id="limits">
+      <h2><span class="n">8</span>ข้อจำกัดและแหล่งอ้างอิง</h2>
+      <div class="card">
+        <div class="callout red"><b>ข้อสำคัญ:</b> เกณฑ์ดินสำหรับทุเรียนฉบับทางการที่เปิดดูได้เต็มรูปแบบยังค้นไม่พบ ขอบเขตระดับของ P, K, Ca, Mg, Zn, B และอัตราการใส่ ผู้พัฒนากำหนดจากแนวทางตีความผลดินเขตร้อน/ไทยทั่วไปที่ผสมกับงานวิจัยด้านล่าง จึงเป็น <b>ค่าอ้างอิงเชิงปฏิบัติ</b> ใช้ประกอบการตัดสินใจ ไม่ใช่คำสั่งแทนผู้เชี่ยวชาญ</div>
+        <h3 style="margin-top:14px">ข้อสมมติของระบบ</h3>
+        <ul>
+          <li>ปริมาณพื้นฐาน 1 มล./ตร.ม. ทรงพุ่ม เป็นค่าตั้งต้นจากไฟล์ตัวอย่างเดิมของโครงการ (<code>Ex/calculator</code>) ปรับตามความเข้มข้นของปุ๋ยจริงได้ภายหลัง</li>
+          <li>ผลดินเปลี่ยนปุ๋ยน้ำเพียงตัวปรับระดับ ±25–50% ไม่ใช่การคำนวณ “ความต้องการธาตุเป็น กก./ไร่” จากผลผลิตเป้าหมาย</li>
+          <li>ค่ากรอกต้องตรงวิธีสกัดที่ระบุ (Bray II, NH₄OAc, DTPA, น้ำร้อน) ไม่เช่นนั้นเกณฑ์จะคลาดเคลื่อน</li>
+          <li>ผลวิเคราะห์ <b>ใบ</b> เป็นเครื่องยืนยันที่ดีที่สุด เกณฑ์ใบทุเรียน: N 20–24 · P 1.5–2.5 · K 15–25 · Ca 17–25 · Mg 2.5–5.0 g/kg · Fe 40–150 · Mn 50–120 · Cu 10–25 · Zn 10–30 · B 30–70 mg/kg</li>
+          <li>ตัวคูณน้ำจากพยากรณ์ใช้ข้อมูลวันนี้จาก Open-Meteo (ต้องมีอินเทอร์เน็ต)</li>
+        </ul>
+        <h3>แหล่งอ้างอิง</h3>
+        <ul>
+          <li><a href="https://crops.confex.com/crops/wc2006/techprogram/P17522.HTM" target="_blank" rel="noopener">Poovarodom et al. — เกณฑ์วิเคราะห์ใบทุเรียน และสำรวจดินปลูกทุเรียนภาคตะวันออก</a> (ดิน &gt; 90% pH &lt; 5.5, K/Ca/Mg ต่ำ, P สะสม &gt; 60 mg/kg)</li>
+          <li><a href="https://ph01.tci-thaijo.org/index.php/Scipsru/article/download/262088/175715/1056048" target="_blank" rel="noopener">วารสาร PSRU — P ที่เป็นประโยชน์ในดินปลูกทุเรียน</a></li>
+          <li><a href="https://doi1.nrct.go.th/ListDoi/listDetail/10.14456%2Fthaidoa-agres.1997.5" target="_blank" rel="noopener">กรมวิชาการเกษตร — OM ระดับกลาง 1.5–3.5% และ OM วิกฤต 1.69%</a></li>
+          <li><a href="https://thealmonddoctor.com/soil-test-part-3-secondary-plant-nutrients-calcium-magnesium-and-sulfur/" target="_blank" rel="noopener">UC Extension (Fulton &amp; Meyer) — Ca:Mg &gt; 8:1 เสี่ยงขาด Mg ในไม้ผลยืนต้น</a></li>
+          <li><a href="https://geo.libretexts.org/Bookshelves/Soil_Science/Building_Soils_for_Better_Crops_-_Ecological_Management_for_Healthy_Soils_4e_(Magdoff_and_van_Es)/21%3A_Analyzing_Your_Soil_and_Crop/21.17%3A_Chapter_Appendix-_The_Basic_Cation_Saturation_Ratio_System" target="_blank" rel="noopener">Magdoff &amp; van Es — ข้อโต้แย้งของระบบอัตราส่วนเบส</a></li>
+          <li><a href="https://sjst.psu.ac.th/index.php/article/321/PaperPDF/download" target="_blank" rel="noopener">วิธีวิเคราะห์ที่ห้องปฏิบัติการดินไทยใช้ทั่วไป (Bray II, NH₄OAc)</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <footer>Protocol นี้อธิบายพฤติกรรมของ Cal1.html และ Cal2.html หากแก้สูตรหรือค่าคงที่ในโปรแกรม ควรอัปเดตเอกสารนี้ให้ตรงกัน</footer>
+  </main>
+  <script>
+    try { var t = JSON.parse(localStorage.getItem("cal1_theme")); if (t) document.documentElement.dataset.theme = t; } catch (e) { /* ไม่มีค่าธีมที่เก็บไว้ */ }
+  </script>
+</body>
+
+</html>
