@@ -39,14 +39,15 @@
         </div>
         <label class="field" style="margin-top:12px"><span>ระยะการเจริญเติบโต / พัฒนาการทุเรียน *</span>
           <select id="growthStage">
-            <option value="สร้างชุดใบ">ระยะสร้างชุดใบ (ปกติ 3:1:1, ต้นโทรม 4:1:1)</option>
-            <option value="สะสมอาหาร">ระยะสะสมอาหาร (เน้น P, K สูง 1:5:5)</option>
-            <option value="พัฒนาดอกเดือน1">ระยะพัฒนาดอกเดือน 1 (1:5:5)</option>
-            <option value="พัฒนาดอกเดือน2">ระยะพัฒนาดอกเดือน 2 (1:1:1)</option>
-            <option value="ติดผลเล็ก">ระยะติดผลเล็ก เดือน 1–2 (2:1:4)</option>
-            <option value="พัฒนาผล">ระยะพัฒนาผล เดือน 3 (ขยายผล 3:1:6)</option>
-            <option value="ปรับปรุงคุณภาพ">ระยะปรับปรุงคุณภาพ เดือน 4 (สร้างความหวาน 1:2:8)</option>
+            <option value="สร้างชุดใบ">ระยะสร้างชุดใบ</option>
+            <option value="สะสมอาหาร">ระยะสะสมอาหาร</option>
+            <option value="พัฒนาดอกเดือน1">ระยะพัฒนาดอกเดือน 1</option>
+            <option value="พัฒนาดอกเดือน2">ระยะพัฒนาดอกเดือน 2</option>
+            <option value="ติดผลเล็ก">ระยะติดผลเล็ก เดือน 1–2</option>
+            <option value="พัฒนาผล">ระยะพัฒนาผล เดือน 3</option>
+            <option value="ปรับปรุงคุณภาพ">ระยะปรับปรุงคุณภาพ เดือน 4</option>
           </select>
+          <div class="analysis-hint" id="stageHint"></div>
         </label>
       </div>
 
@@ -54,14 +55,28 @@
         <div class="card-title"><span class="step-no">2</span>สภาพอากาศและสภาพแวดล้อม</div>
         <label class="field"><span>สภาพอากาศปัจจุบัน</span>
           <select id="weather">
-            <option value="ปกติ">อากาศปกติ (เหมาะแก่การให้ปุ๋ย)</option>
-            <option value="ฟ้าครึ้ม">ฟ้าครึ้ม (ปรับลดปริมาณเล็กน้อย)</option>
-            <option value="เมฆมาก">เมฆมาก (ปรับลดปริมาณเล็กน้อย)</option>
+            <option value="ปกติ">อากาศปกติ</option>
+            <option value="ฟ้าครึ้ม">ฟ้าครึ้ม</option>
             <option value="อากาศแห้ง">อากาศแห้ง / แดดจัด / ลมแรง</option>
             <option value="หลังฝนตก">หลังฝนตก</option>
-            <option value="ฝนชุก">ฝนตกชุก / ตกต่อเนื่อง (งดจ่ายปุ๋ยน้ำ)</option>
+            <option value="ฝนชุก">ฝนตกชุก / ตกต่อเนื่อง</option>
           </select>
+          <div class="analysis-hint" id="weatherHint"></div>
         </label>
+        <div class="field" style="margin-top:12px"><span>ใช้ข้อมูลประกอบ (เลือกได้ 1–2 ช่อง หรือไม่เลือกก็ได้)</span>
+          <div class="row wrap" id="dataSourceGroup">
+            <button type="button" class="chip" data-source="พยากรณ์อากาศ">พยากรณ์อากาศ</button>
+            <button type="button" class="chip" data-source="Weather station ในสวน">Weather station ในสวน</button>
+          </div>
+          <div class="source-panel" id="srcForecast" hidden>
+            <div class="source-title">พยากรณ์อากาศ <span class="badge">ดึงอัตโนมัติ</span></div>
+            <div class="small" id="srcForecastBody"></div>
+          </div>
+          <div class="source-panel" id="srcStation" hidden>
+            <div class="source-title">Weather station ในสวน <span class="badge">ดึงอัตโนมัติ</span></div>
+            <div class="small" id="srcStationBody"></div>
+          </div>
+        </div>
         <label class="check-row" id="wetSoilBox" hidden style="margin-top:12px">
           <input type="checkbox" id="soilStillWet">
           <span><b>ดินยังแฉะ มีน้ำขัง หรือระบายน้ำไม่ทัน</b><br><span class="small muted">เปิดไว้เพื่อระงับการจ่ายปุ๋ยชั่วคราวเพื่อความปลอดภัยของราก</span></span>
@@ -115,6 +130,7 @@
     </form>
 
     <aside class="calc-side">
+      <section class="card" id="quickBox" hidden></section>
       <section class="card" id="resultCard" hidden></section>
       <div class="card calc-empty">ผลคำนวณจะแสดงที่นี่<br><span class="small">กรอกข้อมูลแล้วกด "คำนวณ"</span></div>
     </aside>

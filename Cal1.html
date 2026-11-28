@@ -45,7 +45,7 @@
     .tag { font-size: .75rem; font-weight: 600; background: var(--brand-soft); color: var(--brand-dark); border-radius: 999px; padding: 2px 10px; margin-left: 8px; vertical-align: middle; }
 
     .layout { display: grid; gap: 16px; padding-top: 16px; padding-bottom: 24px; }
-    @media (min-width: 960px) { .layout { grid-template-columns: minmax(0, 1fr) 420px; align-items: start; } .side { position: sticky; top: 16px; } body { padding-bottom: 24px; } .bar { display: none !important; } }
+    @media (min-width: 960px) { .layout { grid-template-columns: minmax(0, 1fr) 420px; align-items: start; } .side { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; border-radius: 16px; } body { padding-bottom: 24px; } .bar { display: none !important; } }
 
     .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; box-shadow: var(--shadow); }
     .card + .card { margin-top: 16px; }
@@ -100,6 +100,51 @@
     .npk div { display: grid; place-items: center; min-width: 0; overflow: hidden; white-space: nowrap; transition: width .3s; }
     .nn { background: #0b7a75; } .np { background: #c76a00; } .nk { background: #0a6fb0; }
     .sec { font-size: .9rem; font-weight: 600; margin: 18px 0 8px; }
+    .duo { display: grid; grid-template-columns: 1fr 1fr; margin-top: 8px; }
+    .duo > div { min-width: 0; } .duo > div + div { border-left: 1px solid color-mix(in srgb, currentColor 35%, transparent); padding-left: 14px; }
+    .hero .duo .big { font-size: 2rem; margin: 2px 0 8px; } .duo b { display: block; font-size: 1.25rem; line-height: 1.3; }
+    .qk-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; margin-bottom: 12px; }
+    .qk-head b { font-size: 1.15rem; }
+    .qk-head span { font-size: .85rem; color: var(--muted); }
+    .qk-tile { border-radius: 14px; padding: 12px 14px; border: 1.5px solid var(--line); min-width: 0; }
+    .qk-tile + .qk-tile, .qk-row + .qk-tile, .qk-tile + .qk-row { margin-top: 10px; }
+    .qk-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .qk-row .qk-tile { margin: 0; }
+    .qk-label { display: flex; align-items: center; gap: 8px; font-size: .88rem; font-weight: 600; }
+    .qk-label i { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: currentColor; font-style: normal; font-size: .78rem; flex: none; }
+    .qk-label i span { color: var(--card); }
+    .qk-big { display: block; font-size: 1.8rem; font-weight: 700; line-height: 1.2; margin-top: 6px; overflow-wrap: anywhere; }
+    .qk-sub { display: block; font-size: .85rem; color: var(--muted); }
+    .qk-prod { display: flex; align-items: center; gap: 12px; }
+    .qk-prod img { width: 64px; height: 64px; border-radius: 12px; object-fit: contain; background: #fff; border: 1px solid var(--line); flex: none; }
+    .qk-prod strong { display: block; font-size: 1.15rem; line-height: 1.3; margin-top: 4px; }
+    button.qk-tile { width: 100%; text-align: left; background: var(--card); color: inherit; font: inherit; cursor: pointer; }
+    .qk-prod > span.qk-name { display: block; flex: 1; min-width: 0; }
+    .qk-name strong { display: block; font-size: 1.15rem; line-height: 1.3; margin-top: 4px; }
+    .qk-change { flex: none; border: 1.5px solid currentColor; border-radius: 999px; padding: 4px 12px; font-size: .82rem; font-weight: 600; white-space: nowrap; }
+    @media (max-width: 440px) { .qk-prod { flex-wrap: wrap; } .qk-change { width: 100%; text-align: center; } }
+    .qk-nav { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 46px; margin-top: 14px; padding: 8px 12px; border-radius: 12px; border: 1.5px dashed var(--line); background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+    .qk-nav.up { margin: 0 0 12px; min-height: 38px; font-size: .88rem; }
+    .qk-list { margin: 10px 0; max-height: 340px; overflow: auto; padding: 2px; }
+    .qk-list .prod .nm, .qk-list .prod .small { display: block; }
+    .qk-prod .qk-label, .qk-fert .qk-label, .qk-fert .qk-big { color: var(--brand-dark); }
+    .qk-fert { background: var(--brand-soft); border-color: transparent; }
+    .qk-water { background: var(--blue-soft); border-color: transparent; }
+    .qk-water .qk-label, .qk-water .qk-big { color: var(--blue-ink, var(--blue)); }
+    .qk-time { background: var(--orange-soft); border-color: transparent; }
+    .qk-time .qk-label, .qk-time .qk-big { color: var(--orange-text, var(--orange)); }
+    .qk-note { margin-top: 10px; padding: 10px 12px; border-radius: 12px; border: 1.5px dashed var(--orange); font-size: .88rem; }
+    .qk-stop { background: var(--red-soft); border: 2px solid var(--red); }
+    .qk-stop .qk-big { color: var(--red); margin-top: 0; }
+    .plan-ctl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
+    .plan-ctl .stepper { gap: 6px; } .plan-ctl .stepper button { width: 38px; }
+    .plan-ctl .stepper input { min-width: 0; padding: 8px 2px; appearance: textfield; -moz-appearance: textfield; }
+    .plan-ctl input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .plan { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: .9rem; }
+    .plan th, .plan td { padding: 6px 4px; border-bottom: 1px solid var(--line); text-align: right; }
+    .plan th:first-child, .plan td:first-child { text-align: left; }
+    .plan th { font-size: .78rem; font-weight: 500; color: var(--muted); }
+    .plan tr.on td { background: var(--brand-soft); color: var(--brand-dark); font-weight: 600; }
     .groups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .groups .kpi { text-align: center; } .groups .kpi .v { font-size: 1rem; }
     ul.list { margin: 6px 0 0; padding-left: 20px; font-size: .9rem; } ul.list li + li { margin-top: 3px; }
@@ -118,10 +163,83 @@
 
     .bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: var(--card); border-top: 1px solid var(--line); padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 -4px 16px rgba(0,0,0,.08); }
     .bar b { font-size: 1.15rem; } .bar .btn { min-height: 40px; }
+    .bar { flex-wrap: wrap; row-gap: 8px; }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; }
+    .step-chip { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 2px 6px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--card); color: var(--muted); font-size: .8rem; white-space: nowrap; cursor: pointer; }
+    .step-chip i, .pend i { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--track); font-style: normal; font-size: .75rem; font-weight: 700; flex: none; }
+    .step-chip.ok { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-dark); }
+    .step-chip.ok i, .pend.ok i { background: var(--brand); color: var(--card); }
+    .bar-info { flex: 1; min-width: 0; line-height: 1.3; }
+    #bar .btn:disabled { background: var(--track); color: var(--muted); cursor: not-allowed; }
+    #bar .btn.ready { background: #c25700; color: #fff; animation: ready .6s ease 2; }
+    @keyframes ready { 50% { transform: scale(1.07); box-shadow: 0 0 0 6px rgba(194, 87, 0, .25); } }
+    @media (prefers-reduced-motion: reduce) { #bar .btn.ready { animation: none; } }
+    @media (max-width: 959px) { body { padding-bottom: 140px; } body #toast { bottom: 150px; } }
+    .pending > b { display: block; margin-bottom: 4px; }
+    .pend { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; margin-top: 10px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); cursor: pointer; }
+    .pend span span, .pend span b { display: block; } .pend.ok { border-color: var(--brand); background: var(--brand-soft); }
     .empty { text-align: center; color: var(--muted); padding: 20px 0; }
     #toast { position: fixed; left: 50%; bottom: 100px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 8px 16px; border-radius: 999px; font-size: .9rem; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 20; }
     #toast.show { opacity: 1; }
-    @media print { header.top, .form, .bar, .actions, .addform, #moreProd { display: none !important; } .layout { display: block; } .side { position: static; } .card { box-shadow: none; } body { background: #fff; } }
+    @media print { .qk-nav, .qk-change, .qk-list, .plan-ctl, .plan-chips, header.top, .form, .bar, .actions, .addform, #moreProd { display: none !important; } .layout { display: block; } .side { position: static; max-height: none; overflow: visible; } .card { box-shadow: none; } body { background: #fff; } }
+    /* ===== แถบด้านล่าง: ครบแล้วเหลือแถวเดียว ===== */
+    .bar.done .steps { display: none; }
+    .bar.done #barNote { color: var(--brand); font-weight: 600; }
+
+    /* ===== มือถือ: ย่อขนาดให้เห็นข้อมูลได้มากขึ้น ===== */
+    @media (max-width: 600px) {
+      body { font-size: 14px; line-height: 1.45; padding-bottom: 112px; }
+      .wrap { padding: 0 10px; }
+      header.top .wrap { padding-top: 8px; padding-bottom: 8px; gap: 8px; }
+      h1 { font-size: 1rem; } h1 small { display: none; }
+      .opts .opt:last-child:nth-child(odd) { grid-column: 1 / -1; }
+      header.top .row { flex: none; gap: 6px; } header.top .btn { white-space: nowrap; }
+      .tag { font-size: .68rem; padding: 1px 8px; margin-left: 6px; }
+      .layout { gap: 10px; padding-top: 10px; }
+      .card { padding: 12px; border-radius: 14px; } .card + .card { margin-top: 10px; }
+      .card h2 { font-size: .95rem; margin-bottom: 10px; gap: 8px; } .no { width: 22px; height: 22px; font-size: .75rem; }
+      label.field > span, .lbl { font-size: .8rem; margin-bottom: 4px; }
+      /* ตัวอักษรในช่องกรอกคง 16px เพื่อไม่ให้ iPhone ซูมเอง */
+      input[type=number], input[type=text], select { font-size: 16px; min-height: 40px; padding: 6px 10px; border-radius: 10px; }
+      .form > section:first-child .grid2 { grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
+      .stepper { gap: 4px; } .stepper button { width: 34px; border-radius: 10px; font-size: 1.1rem; }
+      .stepper input[type=number] { min-width: 0; padding: 6px 2px; font-size: 16px; appearance: textfield; -moz-appearance: textfield; }
+      .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+      .opts { grid-template-columns: 1fr 1fr; gap: 6px; }
+      .opt { padding: 7px 10px; border-radius: 10px; gap: 0; } .opt b { font-size: .82rem; line-height: 1.35; } .opt span { font-size: .72rem; }
+      .chips { gap: 6px; } .chip { min-height: 32px; padding: 2px 11px; font-size: .8rem; }
+      .hint, .notice { font-size: .8rem; }
+      .btn { min-height: 38px; padding: 0 14px; border-radius: 10px; } .btn.sm { min-height: 32px; padding: 0 10px; font-size: .78rem; }
+
+      /* ผลคำนวณ */
+      .qk-head { margin-bottom: 8px; } .qk-head b { font-size: 1rem; } .qk-head span { font-size: .75rem; }
+      .qk-tile { padding: 9px 10px; border-radius: 12px; }
+      .qk-tile + .qk-tile, .qk-row + .qk-tile, .qk-tile + .qk-row { margin-top: 8px; } .qk-row { gap: 8px; } .qk-row .qk-tile { margin: 0; }
+      .qk-label { font-size: .78rem; gap: 6px; } .qk-label i { width: 19px; height: 19px; font-size: .7rem; }
+      .qk-big { font-size: 1.35rem; margin-top: 3px; } .qk-sub { font-size: .75rem; }
+      .qk-prod { flex-wrap: nowrap; gap: 8px; } .qk-prod img { width: 46px; height: 46px; border-radius: 9px; }
+      .qk-name strong { font-size: .95rem; margin-top: 2px; }
+      .qk-change { width: auto; padding: 3px 9px; font-size: .72rem; }
+      .qk-nav { min-height: 38px; margin-top: 10px; font-size: .82rem; } .qk-nav.up { min-height: 32px; margin: 0 0 8px; font-size: .78rem; }
+      .hero { margin: 8px 0; padding: 12px; } .hero .duo .big { font-size: 1.5rem; margin-bottom: 4px; } .duo b { font-size: 1.05rem; } .hero .sub { font-size: .76rem; }
+      .duo > div + div { padding-left: 10px; }
+      .kpi { padding: 8px 10px; } .kpi .v { font-size: 1.05rem; }
+      .plan { font-size: .8rem; } .prod img { width: 42px; height: 42px; }
+
+      /* แถบด้านล่าง */
+      .bar { padding: 7px 10px calc(7px + env(safe-area-inset-bottom)); row-gap: 6px; gap: 8px; }
+      .steps { gap: 4px; } .step-chip { min-height: 26px; font-size: .72rem; gap: 4px; padding: 1px 4px; } .step-chip i { width: 16px; height: 16px; font-size: .65rem; }
+      #barNote { font-size: .74rem; } .bar b { font-size: .98rem; } .bar .btn { min-height: 36px; font-size: .85rem; }
+      body #toast { bottom: 120px; }
+    }
+    /* ===== สิ่งที่เลือกแล้ว: ส้มทึบ เด่นชัดทั้งโหมดสว่างและมืด (!important เพื่อทับสีตามธีม) ===== */
+    .opt.on, .chip.on, select.picked { background: #c25700 !important; border-color: #c25700 !important; color: #fff !important; }
+    .opt.on, .chip.on { box-shadow: 0 3px 10px rgba(194, 87, 0, .35) !important; }
+    .opt.on b, .opt.on span { color: #fff !important; }
+    .opt.on b::before, #crisisChips .chip.on::before, #srcChips .chip.on::before { content: "✓ "; }
+    select.picked { font-weight: 600; }
+    select option { background: var(--card); color: var(--ink); font-weight: 400; }
+    .prod.on { border-color: #c25700; background: var(--orange-soft); box-shadow: inset 0 0 0 2px #c25700; }
   </style>
 </head>
 
@@ -189,6 +307,7 @@
         <h2><span class="no">3</span>สภาพต้นและปัญหาที่พบ</h2>
         <label class="field"><span>สภาพต้นโดยรวม</span>
           <select id="treeCondition">
+            <option value="" disabled selected>— เลือกสภาพต้น —</option>
             <option value="สมบูรณ์">ต้นสมบูรณ์ แข็งแรงตามปกติ</option>
             <option value="โทรม">ต้นโทรม สุขภาพไม่ดี (ต้องการฟื้นฟู)</option>
             <option value="เฝ้าระวัง">พบความผิดปกติเล็กน้อย ต้องเฝ้าระวัง</option>
@@ -219,11 +338,16 @@
     </div>
 
     <aside class="side">
+      <section class="card" id="quickCard" aria-live="polite" hidden></section>
       <section class="card result" id="result" aria-live="polite"></section>
     </aside>
   </main>
 
-  <div class="bar" id="bar"><div><div class="small muted">ปุ๋ยน้ำต่อต้น</div><b id="barVal">–</b></div><button class="btn" id="barBtn" type="button">ดูผลละเอียด</button></div>
+  <div class="bar" id="bar">
+    <div class="steps" id="barSteps"></div>
+    <div class="bar-info"><div class="small" id="barNote"></div><b id="barVal"></b></div>
+    <button class="btn" id="barBtn" type="button" disabled>ดูผลคำนวณ</button>
+  </div>
   <div id="toast" role="status"></div>
 
   <script>
@@ -231,13 +355,13 @@
     "use strict";
     // ======== ข้อมูลและสูตรคำนวณ (ชุดเดียวกับ js/calc-engine.js ของระบบหลัก) ========
     const fertilizerRates = {
-      "สร้างชุดใบ": { label: "ระยะสร้างชุดใบ", N: 3, P: 1, K: 1 },
-      "สะสมอาหาร": { label: "ระยะสะสมอาหาร", N: 1, P: 5, K: 5 },
-      "พัฒนาดอกเดือน1": { label: "ระยะพัฒนาดอกเดือน 1", N: 1, P: 5, K: 5 },
-      "พัฒนาดอกเดือน2": { label: "ระยะพัฒนาดอกเดือน 2", N: 1, P: 1, K: 1 },
-      "ติดผลเล็ก": { label: "ระยะติดผลเล็ก เดือน 1–2", N: 2, P: 1, K: 4 },
-      "พัฒนาผล": { label: "ระยะพัฒนาผล เดือน 3", N: 3, P: 1, K: 6 },
-      "ปรับปรุงคุณภาพ": { label: "ระยะปรับปรุงคุณภาพ เดือน 4", N: 1, P: 2, K: 8 },
+      "สร้างชุดใบ": { label: "ระยะสร้างชุดใบ", N: 3, P: 1, K: 1, days: 150 },
+      "สะสมอาหาร": { label: "ระยะสะสมอาหาร", N: 1, P: 5, K: 5, days: 30 },
+      "พัฒนาดอกเดือน1": { label: "ระยะพัฒนาดอกเดือน 1", N: 1, P: 5, K: 5, days: 30 },
+      "พัฒนาดอกเดือน2": { label: "ระยะพัฒนาดอกเดือน 2", N: 1, P: 1, K: 1, days: 30 },
+      "ติดผลเล็ก": { label: "ระยะติดผลเล็ก เดือน 1–2", N: 2, P: 1, K: 4, days: 60 },
+      "พัฒนาผล": { label: "ระยะพัฒนาผล เดือน 3", N: 3, P: 1, K: 6, days: 30 },
+      "ปรับปรุงคุณภาพ": { label: "ระยะปรับปรุงคุณภาพ เดือน 4", N: 1, P: 2, K: 8, days: 30, recommend: "nutri-gold-k-3-0-25" },
     };
     const stageNames = {
       "สร้างชุดใบ": "สร้างชุดใบ", "สะสมอาหาร": "สะสมอาหาร", "พัฒนาดอกเดือน1": "พัฒนาดอก เดือน 1", "พัฒนาดอกเดือน2": "พัฒนาดอก เดือน 2",
@@ -288,7 +412,7 @@
       return products.map((prod) => {
         const s = share(prod.n, prod.p, prod.k);
         return { ...prod, dist: Math.hypot(s[0] - target[0], s[1] - target[1], s[2] - target[2]) };
-      }).sort((a, b) => a.dist - b.dist);
+      }).sort((a, b) => (b.id === rate.recommend) - (a.id === rate.recommend) || a.dist - b.dist); // สูตรที่ระยะพืชกำหนดไว้ขึ้นอันดับ 1
     }
 
     const FORMULA_FUNCS = { min: Math.min, max: Math.max, abs: Math.abs };
@@ -347,12 +471,21 @@
       };
     }
 
+    // แบ่งปริมาณปุ๋ยทั้งระยะเป็นรายครั้ง (แนะนำสัปดาห์ละ 1 ครั้ง)
+    const recommendedRounds = (days) => Math.max(1, Math.round(days / 7));
+    function splitDose(stageMl, days, rounds) {
+      const d = Math.max(1, Math.round(days) || 1);
+      const rec = recommendedRounds(d);
+      const n = Math.min(d, Math.max(1, Math.round(rounds) || rec));
+      return { days: d, rounds: n, recommended: rec, interval: d / n, perRound: stageMl / n, perWeek: (stageMl * Math.min(7, d)) / d, perMonth: (stageMl * Math.min(30, d)) / d };
+    }
+
     // ======== ตัวช่วย ========
     const $ = (s, r) => (r || document).querySelector(s);
     const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
     const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const fmt = (n, d = 0) => Number(n).toLocaleString("th-TH", { minimumFractionDigits: d, maximumFractionDigits: d });
-    const fmtVolume = (ml) => (ml >= 1000 ? fmt(ml / 1000, 2) + " ลิตร" : fmt(ml, 0) + " มล.");
+    const fmtVolume = (ml) => (ml >= 1000 ? fmt(ml / 1000, 2) + " ลิตร" : fmt(ml, ml >= 100 || Number.isInteger(ml) ? 0 : 1) + " มล.");
     const val = (id) => { const v = parseFloat($("#" + id).value); return Number.isFinite(v) ? v : null; };
     const store = {
       get(k, d) { try { const v = JSON.parse(localStorage.getItem("cal1_" + k)); return v == null ? d : v; } catch (e) { return d; } },
@@ -362,7 +495,7 @@
     function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 1800); }
 
     // ======== สถานะ ========
-    const state = { stage: "สร้างชุดใบ", weather: "ปกติ", crisis: [], sources: [], selected: null, forecast: null, fcMsg: "", customs: store.get("customs", []) };
+    const state = { stage: null, weather: null, crisis: [], sources: [], selected: null, days: null, rounds: null, picking: false, forecast: null, fcMsg: "", customs: store.get("customs", []) };
     const allProducts = () => PRODUCTS.concat(state.customs.map((c) => ({ ...c, custom: true })));
     const PLACEHOLDER = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#e4edf1"/><path d="M26 10h12v6l5 8v26a4 4 0 0 1-4 4H25a4 4 0 0 1-4-4V24l5-8z" fill="none" stroke="#587079" stroke-width="3" stroke-linejoin="round"/><path d="M24 36h16" stroke="#587079" stroke-width="3"/></svg>');
     const imgOf = (p) => (p.custom ? PLACEHOLDER : `assets/fert/${p.id}.webp`);
@@ -379,7 +512,8 @@
     function syncForm() {
       $$("#stageOpts .opt").forEach((b) => { const on = b.dataset.stage === state.stage; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
       $$("#weatherOpts .opt").forEach((b) => { const on = b.dataset.weather === state.weather; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
-      $("#weatherHint").textContent = weatherRules[state.weather].hint;
+      $("#weatherHint").textContent = state.weather ? weatherRules[state.weather].hint : "";
+      $("#weatherHint").hidden = !state.weather;
       const after = state.weather === "หลังฝนตก";
       $("#wetBox").hidden = !after;
       if (!after) $("#soilStillWet").checked = false;
@@ -438,21 +572,114 @@
       update();
     }
 
+    // ======== สรุปสั้นสำหรับลงมือทำ ========
+    function quickHtml() {
+      const { r, plan, trees, ranked } = last;
+      if (r.isStop) return `<div class="qk-head"><b>สรุปให้น้ำและปุ๋ย</b></div>
+        <div class="qk-tile qk-stop"><span class="qk-big">งดจ่ายปุ๋ยครั้งนี้</span><div>สาเหตุ: ${esc(r.stopReasons.join(" · "))}</div><span class="qk-sub">แก้สาเหตุให้เรียบร้อย แล้วคำนวณใหม่ก่อนให้ปุ๋ย</span></div>
+        <button type="button" class="qk-nav" id="qkDown">ด้านล่างคือการคำนวณแบบละเอียด ▼</button>`;
+      const p = ranked.find((x) => x.id === state.selected) || ranked[0];
+      const every = Math.max(1, Math.round(plan.interval));
+      const notes = [];
+      if (state.weather !== "ปกติ") notes.push(`สภาพอากาศ: ${weatherRules[state.weather].hint}`);
+      if (r.advice.length) notes.push("พบอาการผิดปกติ อ่านข้อควรระวังด้านล่างก่อนให้ปุ๋ย");
+      return `<div class="qk-head"><b>สรุปให้น้ำและปุ๋ย</b><span>${fmt(trees)} ต้น · ${esc(r.rate.label)}</span></div>
+        <button type="button" class="qk-tile qk-prod" id="qkPick" aria-expanded="${!!state.picking}"><img src="${esc(imgOf(p))}" alt="" onerror="this.onerror=null;this.src='${PLACEHOLDER}'">
+          <span class="qk-name"><span class="qk-label"><i><span>1</span></i>ใช้ปุ๋ย${p.id === ranked[0].id ? " (สูตรแนะนำ)" : " (เลือกเอง)"}</span><strong>${esc(p.name)}</strong></span>
+          <span class="qk-change">${state.picking ? "ปิดรายการ ▲" : "เปลี่ยนสูตร ▼"}</span></button>
+        ${state.picking ? `<div class="qk-list">${ranked.map((x) => `<button type="button" class="prod ${x.id === p.id ? "on" : ""}" data-pid="${esc(x.id)}" aria-pressed="${x.id === p.id}">
+          <img src="${esc(imgOf(x))}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${PLACEHOLDER}'">
+          <span class="grow"><span class="nm">${esc(x.name)}${x.id === ranked[0].id ? ' <span class="badge ok">แนะนำ</span>' : ""}</span><span class="small muted">N-P-K ${x.n}-${x.p}-${x.k} · ความใกล้เคียง ${matchOf(x)}%</span></span></button>`).join("")}</div>` : ""}
+        <div class="qk-row">
+          <div class="qk-tile qk-fert"><div class="qk-label"><i><span>2</span></i>ตวงปุ๋ย</div><span class="qk-big">${esc(fmtVolume(plan.perRound * trees))}</span><span class="qk-sub">ต้นละ ${esc(fmtVolume(plan.perRound))}</span></div>
+          <div class="qk-tile qk-water"><div class="qk-label"><i><span>3</span></i>ให้น้ำ</div><span class="qk-big">${fmt(r.waterPerTreeL * trees, 0)} ลิตร</span><span class="qk-sub">ต้นละ ${fmt(r.waterPerTreeL, 0)} ลิตร</span></div>
+        </div>
+        <div class="qk-tile qk-time"><div class="qk-label"><i><span>4</span></i>รอบการให้</div><span class="qk-big">${plan.rounds > 1 ? `ทุก ${fmt(every)} วัน` : "ให้ครั้งเดียว"}</span><span class="qk-sub">รวม ${fmt(plan.rounds)} ครั้ง · เตรียมปุ๋ยทั้งระยะ ${esc(fmtVolume(r.fertTotalMl))}</span></div>
+        ${notes.map((n) => `<div class="qk-note">⚠ ${esc(n)}</div>`).join("")}
+        <button type="button" class="qk-nav" id="qkDown">ด้านล่างคือการคำนวณแบบละเอียด ▼</button>`;
+    }
+
+    // ======== การแบ่งให้ปุ๋ยรายครั้ง ========
+    function planHtml(plan, stageMl, trees) {
+      const twice = Math.min(plan.days, Math.max(1, Math.round((plan.days * 2) / 7)));
+      const chip = (n, text) => `<button type="button" class="chip ${plan.rounds === n ? "on" : ""}" data-rounds="${n}">${text}</button>`;
+      const step = (id, label, value) => `<div><span class="lbl">${label}</span><div class="stepper">
+        <button type="button" data-plan="${id}" data-d="-1" aria-label="ลด${label}">−</button>
+        <input type="number" id="${id}" value="${value}" min="1" step="1" inputmode="numeric" aria-label="${label}">
+        <button type="button" data-plan="${id}" data-d="1" aria-label="เพิ่ม${label}">+</button></div></div>`;
+      const row = (label, ml, on) => `<tr class="${on ? "on" : ""}"><td>${label}</td><td>${esc(fmtVolume(ml))}</td><td>${esc(fmtVolume(ml * trees))}</td></tr>`;
+      const stage = esc(last.r.rate.label);
+      return `<div class="sec">แบ่งให้ปุ๋ยกี่ครั้งใน${stage}</div>
+        <div class="plan-ctl">${step("planRounds", "จำนวนครั้ง", plan.rounds)}${step("planDays", `จำนวนวันของ${stage}`, plan.days)}</div>
+        <div class="chips plan-chips">${chip(plan.recommended, `แนะนำ ${plan.recommended} ครั้ง (ประมาณสัปดาห์ละครั้ง)`)}${twice !== plan.recommended ? chip(twice, `${twice} ครั้ง (ประมาณสัปดาห์ละ 2)`) : ""}</div>
+        <div class="hint">แบ่ง <b>${fmt(plan.rounds)} ครั้ง</b> ใน ${fmt(plan.days)} วัน ให้ทุกประมาณ <b>${fmt(plan.interval, plan.interval % 1 ? 1 : 0)} วัน</b></div>
+        ${plan.rounds < plan.recommended ? `<div class="notice">น้อยกว่าที่แนะนำ (${plan.recommended} ครั้ง) ปริมาณต่อครั้งจะเข้มขึ้น ควรให้อย่างน้อยสัปดาห์ละครั้ง</div>` : ""}
+        <table class="plan"><thead><tr><th>ปุ๋ยน้ำ</th><th>ต่อต้น</th><th>ทั้งแปลง</th></tr></thead><tbody>
+          ${row("ต่อครั้ง", plan.perRound, true)}
+          ${plan.days > 7 ? row("เฉลี่ยต่อสัปดาห์", plan.perWeek) : ""}
+          ${plan.days > 30 ? row("เฉลี่ยต่อเดือน (30 วัน)", plan.perMonth) : ""}
+          ${row(`ทั้งระยะ (${fmt(plan.days)} วัน)`, stageMl)}
+        </tbody></table>
+        <div class="small muted" style="margin-top:6px">ตัวเลขทั้งระยะคิดโดยใช้สภาพอากาศและสภาพต้นที่เลือกตอนนี้กับทุกครั้ง ส่วนปริมาณน้ำเป็นค่าต่อการให้ 1 ครั้ง ไม่ได้หารตามจำนวนครั้ง</div>`;
+    }
+    // ค่าที่ผู้ใช้ปรับ: จำนวนวันหรือจำนวนครั้ง (ว่าง = ใช้ค่าแนะนำ)
+    function setPlan(id, value) {
+      const v = Math.round(value);
+      const key = id === "planDays" ? "days" : "rounds";
+      state[key] = Number.isFinite(v) && v >= 1 ? Math.min(v, key === "days" ? 365 : last.plan.days) : null;
+      if (key === "days") state.rounds = null;
+      update();
+    }
+
+    // ======== ความครบของข้อ 1–3 และแถบด้านล่าง ========
+    const STEP_NAMES = ["ต้นและระยะ", "อากาศ", "สภาพต้น"];
+    // รายการที่ยังขาดของแต่ละข้อ (ว่าง = ข้อนั้นครบแล้ว)
+    function missingByStep(diameter, trees) {
+      return [
+        [!(diameter > 0) && "เส้นผ่านศูนย์กลางทรงพุ่ม (มากกว่า 0 เมตร)", !(trees >= 1 && Number.isInteger(trees)) && "จำนวนต้น (จำนวนเต็มอย่างน้อย 1 ต้น)", !state.stage && "ระยะการเจริญเติบโต"].filter(Boolean),
+        state.weather ? [] : ["สภาพอากาศ"],
+        $("#treeCondition").value ? [] : ["สภาพต้นโดยรวม"],
+      ];
+    }
+    function pendingHtml(missing) {
+      return `<div class="pending"><b>กรอกข้อ 1–3 ให้ครบเพื่อดูผลคำนวณ</b>${missing.map((m, i) =>
+        `<button type="button" class="pend ${m.length ? "" : "ok"}" data-goto="${i}"><i>${m.length ? i + 1 : "✓"}</i><span><b>${STEP_NAMES[i]}</b><span class="small muted">${m.length ? "ยังขาด: " + m.join(", ") : "ครบแล้ว"}</span></span></button>`).join("")}</div>`;
+    }
+    function renderBar(done, error) {
+      const ready = !!last, left = done.filter((d) => !d).length, btn = $("#barBtn");
+      $("#barSteps").innerHTML = STEP_NAMES.map((n, i) => `<button type="button" class="step-chip ${done[i] ? "ok" : ""}" data-goto="${i}"><i>${done[i] ? "✓" : i + 1}</i>${n}</button>`).join("");
+      $("#barNote").textContent = ready ? "✓ ผลคำนวณออกแล้ว" : error ? "ตรวจข้อมูลที่กรอก" : `เลือก/กรอกอีก ${left} ข้อ`;
+      $("#barVal").textContent = !ready ? "" : last.r.isStop ? "ระงับการจ่าย" : `${fmtVolume(last.plan.perRound)} /ต้น/ครั้ง`;
+      btn.disabled = !ready;
+      $("#bar").classList.toggle("done", ready);
+      btn.classList.toggle("ready", ready);
+      btn.textContent = ready ? "ดูผลคำนวณ ▼" : "ดูผลคำนวณ";
+    }
+
     // ======== คำนวณและแสดงผล ========
     let last = null;
     function update() {
       renderSources();
       const result = $("#result");
       const diameter = val("canopyDiameter"), trees = val("treeCount");
+      $("#treeCondition").classList.toggle("picked", !!$("#treeCondition").value);
+      const missing = missingByStep(diameter, trees), done = missing.map((m) => !m.length);
+      if (done.includes(false)) {
+        last = null;
+        $("#quickCard").hidden = true;
+        const html = pendingHtml(missing);
+        result.innerHTML = html;
+        renderBar(done);
+        return;
+      }
       let error = "";
-      if (diameter == null || diameter <= 0) error = "กรอกเส้นผ่านศูนย์กลางทรงพุ่มให้มากกว่า 0 เมตร";
-      else if (trees == null || trees < 1 || !Number.isInteger(trees)) error = "กรอกจำนวนต้นเป็นจำนวนเต็มอย่างน้อย 1 ต้น";
-      const water = error ? null : waterFactor();
-      if (water && water.error) error = "สูตรตัวคูณน้ำผิดพลาด — " + water.error;
+      const water = waterFactor();
+      if (water.error) error = "สูตรตัวคูณน้ำผิดพลาด — " + water.error;
       if (error) {
         last = null;
+        $("#quickCard").hidden = true;
         result.innerHTML = `<div class="empty">${esc(error)}</div>`;
-        $("#barVal").textContent = "–";
+        renderBar(done, true);
         return;
       }
       const r = calcFertigation({
@@ -461,8 +688,9 @@
         baseWaterPerSqm: val("baseWater") ?? DEFAULTS.baseWater, irrigationEfficiency: val("irrEff") ?? DEFAULTS.irrEff,
       });
       const ranked = rankProducts(r.rate, allProducts());
+      const plan = splitDose(r.fertPerTreeMl, state.days || r.rate.days, state.rounds);
       if (!state.selected || !ranked.some((p) => p.id === state.selected)) state.selected = ranked[0].id;
-      last = { r, trees, diameter, ranked, details: water.details };
+      last = { r, plan, trees, diameter, ranked, details: water.details };
       render();
     }
 
@@ -470,32 +698,42 @@
     const matchInfo = (pct) => (pct >= 90 ? ["ใกล้เคียงมาก", "ok", "var(--brand)"] : pct >= 70 ? ["ใกล้เคียง", "ok", "var(--brand)"] : pct >= 45 ? ["พอใช้ได้", "warn", "var(--orange)"] : ["ต่างจากเป้าหมาย", "stop", "var(--red)"]);
 
     function render() {
-      const { r, trees, diameter, ranked, details } = last;
+      const { r, plan, trees, diameter, ranked, details } = last;
       const rate = r.rate;
       const nP = Math.round((rate.N / r.totalRatio) * 100), pP = Math.round((rate.P / r.totalRatio) * 100), kP = 100 - nP - pP;
       const vol = (ml) => (r.isStop ? "0 มล." : fmtVolume(ml));
+      const dose = (ml) => vol(ml / plan.rounds);
       const list = (a) => `<ul class="list">${a.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>`;
-      let h = `<div class="status"><b>สรุปผลคำนวณ</b><span class="badge ${r.isStop ? "stop" : "ok"}">${r.isStop ? "ระงับการจ่าย" : "พร้อมใช้งาน"}</span></div>
+      let h = `<button type="button" class="qk-nav up" id="qkUp">▲ กลับไปสรุปให้น้ำและปุ๋ย</button><div class="status"><b>การคำนวณแบบละเอียด</b><span class="badge ${r.isStop ? "stop" : "ok"}">${r.isStop ? "ระงับการจ่าย" : "พร้อมใช้งาน"}</span></div>
         <div class="small muted">ทรงพุ่ม ${fmt(diameter, 1)} ม. · ${fmt(trees)} ต้น · ${esc(rate.label)}</div>`;
+      $("#quickCard").innerHTML = quickHtml();
+      $("#quickCard").hidden = false;
       if (r.isStop) {
         h += `<div class="notice red"><b>ระงับการจ่ายปุ๋ยชั่วคราว</b> เนื่องจากพบเงื่อนไขที่ไม่ปลอดภัยต่อรากหรือต้น:${list(r.stopReasons)}</div>`;
       } else {
-        h += `<div class="hero"><div class="sub">ปุ๋ยน้ำต่อต้น</div><div class="big">${esc(fmtVolume(r.fertPerTreeMl))}</div>
-          <div class="sub">ทั้งแปลง ${fmt(trees)} ต้น = <b>${esc(fmtVolume(r.fertTotalMl))}</b></div></div>
-          <div class="kpis"><div class="kpi"><div class="l">น้ำต่อต้น</div><div class="v">${fmt(r.waterPerTreeL, 0)}<small> ลิตร</small></div></div>
-          <div class="kpi"><div class="l">น้ำทั้งแปลง</div><div class="v">${fmt(r.waterPerTreeL * trees, 0)}<small> ลิตร</small></div></div></div>`;
+        h += `<div class="hero"><div class="sub">ปุ๋ยน้ำ · ${esc(rate.label)} (แบ่ง ${fmt(plan.rounds)} ครั้ง ใน ${fmt(plan.days)} วัน)</div>
+          <div class="duo">
+            <div><div class="sub">ต่อต้น / ระยะ</div><div class="big">${esc(fmtVolume(r.fertPerTreeMl))}</div>
+              <div class="sub">ทั้งระยะ รวม ${fmt(trees)} ต้น</div><b>${esc(fmtVolume(r.fertTotalMl))}</b></div>
+            <div><div class="sub">ต่อต้น / ครั้ง</div><div class="big">${esc(fmtVolume(plan.perRound))}</div>
+              <div class="sub">ใช้ครั้งนี้ รวม ${fmt(trees)} ต้น</div><b>${esc(fmtVolume(plan.perRound * trees))}</b></div>
+          </div></div>
+          <div class="kpis"><div class="kpi"><div class="l">น้ำต่อต้น ต่อครั้ง</div><div class="v">${fmt(r.waterPerTreeL, 0)}<small> ลิตร</small></div></div>
+          <div class="kpi"><div class="l">น้ำทั้งแปลง ต่อครั้ง</div><div class="v">${fmt(r.waterPerTreeL * trees, 0)}<small> ลิตร</small></div></div></div>`;
       }
+      if (!r.isStop) h += planHtml(plan, r.fertPerTreeMl, trees);
       h += `<div class="sec">สัดส่วนเป้าหมาย N : P : K = ${rate.N} : ${rate.P} : ${rate.K}</div>
         <div class="npk"><div class="nn" style="width:${nP}%">${nP >= 8 ? "N " + nP + "%" : ""}</div><div class="np" style="width:${pP}%">${pP >= 8 ? "P " + pP + "%" : ""}</div><div class="nk" style="width:${kP}%">${kP >= 8 ? "K " + kP + "%" : ""}</div></div>
-        <div class="groups" style="margin-top:10px">
-          <div class="kpi"><div class="l">N ไนโตรเจน</div><div class="v">${vol(r.perTree.N)}</div><div class="small muted">รวม ${vol(r.perTree.N * trees)}</div></div>
-          <div class="kpi"><div class="l">P ฟอสฟอรัส</div><div class="v">${vol(r.perTree.P)}</div><div class="small muted">รวม ${vol(r.perTree.P * trees)}</div></div>
-          <div class="kpi"><div class="l">K โพแทสเซียม</div><div class="v">${vol(r.perTree.K)}</div><div class="small muted">รวม ${vol(r.perTree.K * trees)}</div></div></div>`;
+        <div class="small muted" style="margin-top:10px">ปริมาณแยกธาตุต่อ 1 ครั้ง (ตัวใหญ่ = ต่อต้น)</div>
+        <div class="groups" style="margin-top:6px">
+          <div class="kpi"><div class="l">N ไนโตรเจน</div><div class="v">${dose(r.perTree.N)}</div><div class="small muted">ทั้งแปลง ${dose(r.perTree.N * trees)}</div></div>
+          <div class="kpi"><div class="l">P ฟอสฟอรัส</div><div class="v">${dose(r.perTree.P)}</div><div class="small muted">ทั้งแปลง ${dose(r.perTree.P * trees)}</div></div>
+          <div class="kpi"><div class="l">K โพแทสเซียม</div><div class="v">${dose(r.perTree.K)}</div><div class="small muted">ทั้งแปลง ${dose(r.perTree.K * trees)}</div></div></div>`;
 
       if (!r.isStop) {
         const top = ranked.slice(0, 3), sel = ranked.find((p) => p.id === state.selected);
         const shown = state.showAll ? ranked : top.concat(top.includes(sel) ? [] : [sel]);
-        h += `<div class="sec">ปุ๋ยที่ควรใช้ <span class="small muted">(เรียงตามความใกล้เคียงสัดส่วน)</span></div>` +
+        h += `<div class="sec">ปุ๋ยที่ควรใช้ <span class="small muted">(${rate.recommend ? `อันดับ 1 คือสูตรแนะนำของ${rate.label} ที่เหลือเรียงตามความใกล้เคียงสัดส่วน` : "เรียงตามความใกล้เคียงสัดส่วน"})</span></div>` +
           shown.map((p) => {
             const pct = matchOf(p), [txt, cls, col] = matchInfo(pct);
             return `<button type="button" class="prod ${p.id === state.selected ? "on" : ""}" data-pid="${esc(p.id)}" aria-pressed="${p.id === state.selected}">
@@ -517,15 +755,15 @@
         `สภาพต้น: ${r.treeDescription}`, `พื้นที่ทรงพุ่ม ${fmt(r.canopyArea, 1)} ตร.ม./ต้น (รวม ${fmt(r.canopyArea * trees, 0)} ตร.ม.)`,
       ])}<div class="actions"><button class="btn" id="copyBtn" type="button">คัดลอกสรุป</button><button class="btn ghost" id="printBtn" type="button">พิมพ์</button><button class="btn ghost" id="resetBtn" type="button">คำนวณใหม่</button></div>`;
       $("#result").innerHTML = h;
-      $("#barVal").textContent = r.isStop ? "ระงับการจ่าย" : fmtVolume(r.fertPerTreeMl);
+      renderBar([true, true, true]);
     }
 
     function summaryText() {
-      const { r, trees, diameter, ranked } = last, p = ranked.find((x) => x.id === state.selected);
+      const { r, plan, trees, diameter, ranked } = last, p = ranked.find((x) => x.id === state.selected);
       const lines = [`สรุปผลคำนวณปุ๋ยน้ำทุเรียน (${new Date().toLocaleString("th-TH")})`, `ทรงพุ่ม ${fmt(diameter, 1)} ม. · ${fmt(trees)} ต้น · ${r.rate.label}`,
         `สัดส่วนเป้าหมาย N:P:K = ${r.rate.N}:${r.rate.P}:${r.rate.K}`];
       if (r.isStop) lines.push("ระงับการจ่ายปุ๋ย: " + r.stopReasons.join(", "));
-      else lines.push(`ปุ๋ยน้ำต่อต้น ${fmtVolume(r.fertPerTreeMl)} · ทั้งแปลง ${fmtVolume(r.fertTotalMl)}`, `น้ำต่อต้น ${fmt(r.waterPerTreeL, 0)} ลิตร`, `สูตรปุ๋ย: ${p.name} (${p.n}-${p.p}-${p.k})`);
+      else lines.push(`แบ่ง ${plan.rounds} ครั้ง ใน ${plan.days} วัน`, `ปุ๋ยน้ำต่อต้นต่อครั้ง ${fmtVolume(plan.perRound)} · ทั้งแปลง ${fmtVolume(plan.perRound * trees)}`, `ปุ๋ยน้ำทั้งระยะต่อต้น ${fmtVolume(r.fertPerTreeMl)} · ทั้งแปลง ${fmtVolume(r.fertTotalMl)}`, `น้ำต่อต้นต่อครั้ง ${fmt(r.waterPerTreeL, 0)} ลิตร`, `สูตรปุ๋ย: ${p.name} (${p.n}-${p.p}-${p.k})`);
       return lines.join("\n");
     }
 
@@ -533,21 +771,29 @@
     function bind() {
       document.addEventListener("click", (e) => {
         const t = e.target.closest("button"); if (!t) return;
-        if (t.dataset.stage) { state.stage = t.dataset.stage; syncForm(); update(); }
+        if (t.dataset.stage) { state.stage = t.dataset.stage; state.selected = null; state.picking = false; state.days = null; state.rounds = null; syncForm(); update(); }
         else if (t.dataset.weather) { state.weather = t.dataset.weather; syncForm(); update(); }
         else if (t.dataset.crisis) { const c = t.dataset.crisis; state.crisis = state.crisis.includes(c) ? state.crisis.filter((x) => x !== c) : state.crisis.concat(c); syncForm(); update(); }
         else if (t.dataset.src) { const s = t.dataset.src; state.sources = state.sources.includes(s) ? state.sources.filter((x) => x !== s) : state.sources.concat(s); syncForm(); update(); }
         else if (t.dataset.step) {
           const el = $("#" + t.dataset.step), d = parseFloat(t.dataset.d), min = t.dataset.step === "treeCount" ? 1 : 0.5;
-          el.value = Math.max(min, Math.round(((parseFloat(el.value) || 0) + d) * 10) / 10); update();
+          // ช่องยังว่าง: เริ่มที่ค่าที่พบบ่อย
+          const start = t.dataset.step === "treeCount" ? 10 : 8;
+          el.value = el.value === "" ? start : Math.max(min, Math.round(((parseFloat(el.value) || 0) + d) * 10) / 10); update();
         }
-        else if (t.dataset.pid) { state.selected = t.dataset.pid; render(); }
+        else if (t.dataset.rounds) setPlan("planRounds", +t.dataset.rounds);
+        else if (t.dataset.plan) setPlan(t.dataset.plan, (t.dataset.plan === "planDays" ? last.plan.days : last.plan.rounds) + +t.dataset.d || 1);
+        else if (t.dataset.pid) { state.selected = t.dataset.pid; state.picking = false; render(); }
+        else if (t.dataset.goto) $$(".form > section")[+t.dataset.goto].scrollIntoView({ behavior: "smooth", block: "start" });
+        else if (t.id === "qkPick") { state.picking = !state.picking; render(); }
+        else if (t.id === "qkDown") $("#result").scrollIntoView({ behavior: "smooth", block: "start" });
+        else if (t.id === "qkUp") $("#quickCard").scrollIntoView({ behavior: "smooth", block: "start" });
         else if (t.id === "moreProd") { state.showAll = !state.showAll; render(); }
         else if (t.id === "addProd") openAdd();
         else if (t.id === "copyBtn") { const s = summaryText(); (navigator.clipboard ? navigator.clipboard.writeText(s) : Promise.reject()).then(() => toast("คัดลอกแล้ว"), () => toast("คัดลอกไม่สำเร็จ")); }
         else if (t.id === "printBtn") window.print();
         else if (t.id === "resetBtn") resetAll();
-        else if (t.id === "barBtn") $("#result").scrollIntoView({ behavior: "smooth", block: "start" });
+        else if (t.id === "barBtn") $(last ? "#quickCard" : "#result").scrollIntoView({ behavior: "smooth", block: "start" });
         else if (t.id === "locBtn") {
           if (!navigator.geolocation) return toast("อุปกรณ์ไม่รองรับการระบุตำแหน่ง");
           navigator.geolocation.getCurrentPosition((p) => { $("#lat").value = p.coords.latitude.toFixed(4); $("#lng").value = p.coords.longitude.toFixed(4); loadForecast(); }, () => toast("ระบุตำแหน่งไม่สำเร็จ"));
@@ -559,7 +805,7 @@
       document.addEventListener("input", (e) => {
         if (e.target.closest(".form")) { if (["baseWater", "irrEff", "fForecast", "fStation"].includes(e.target.id)) saveSettings(); update(); }
       });
-      document.addEventListener("change", (e) => { if (e.target.id === "treeCondition" || e.target.id === "soilStillWet") update(); });
+      document.addEventListener("change", (e) => { if (e.target.id === "planRounds" || e.target.id === "planDays") return setPlan(e.target.id, parseFloat(e.target.value)); if (e.target.id === "treeCondition" || e.target.id === "soilStillWet") update(); });
     }
 
     function openAdd() {
@@ -578,9 +824,9 @@
     }
 
     function resetAll() {
-      $("#canopyDiameter").value = 8; $("#treeCount").value = 10; $("#treeCondition").value = "สมบูรณ์"; $("#soilStillWet").checked = false;
+      $("#canopyDiameter").value = 8; $("#treeCount").value = 10; $("#treeCondition").value = ""; $("#soilStillWet").checked = false;
       ["stTemp", "stRh", "stSoil"].forEach((id) => ($("#" + id).value = ""));
-      Object.assign(state, { stage: "สร้างชุดใบ", weather: "ปกติ", crisis: [], sources: [], selected: null, showAll: false });
+      Object.assign(state, { stage: null, weather: null, crisis: [], sources: [], selected: null, days: null, rounds: null, picking: false, showAll: false });
       syncForm(); update(); window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
